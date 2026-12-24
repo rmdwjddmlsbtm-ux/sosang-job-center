@@ -85,10 +85,17 @@
   function badgePill(status) { const cls = ['승인', '완납', '입금 확인', '합격', '답변 완료', '승인됨'].includes(status) ? 'ok' : ['보류', '미납', '거절', '취소'].includes(status) ? 'bad' : 'warn'; return '<span class="pill ' + cls + '">' + esc(status) + '</span>'; }
 
   /* ---------- 회원·구직/구인 관리 ---------- */
-  const mf = { q: '', role: '전체', sido: '전체', cat: '0', edu: '전체', arrears: '전체', scope: '전체' };
+  const mf = { q: '', type: '전체', grade: '전체', sido: '전체', cat: '0', edu: '전체', arrears: '전체', scope: '전체' };
+  const MT_LABEL = { employer: '구인', seeker: '구직', branch: '지사·지부' };
+  const mtName = (v) => (v === '전체' ? '전체' : (S.typeMeta ? S.typeMeta(v).label : MT_LABEL[v]));
   function tabMembers() {
-    let us = users();
-    if (mf.role !== '전체') us = us.filter(u => (u.role === 'employer' ? '구인자' : '구직자') === mf.role);
+    const all = users();
+    const cntType = { employer: 0, seeker: 0, branch: 0 }; all.forEach(u => { if (cntType[u.role] != null) cntType[u.role]++; });
+    const cntGrade = {}; S.MEMBER_GRADES.forEach(g => cntGrade[g.key] = 0);
+    all.forEach(u => { try { const gi = S.gradeInfo(u); if (cntGrade[gi.key] != null) cntGrade[gi.key]++; } catch (e) {} });
+    let us = all.slice();
+    if (mf.type !== '전체') us = us.filter(u => u.role === mf.type);
+    if (mf.grade !== '전체') us = us.filter(u => { try { return S.gradeInfo(u).key === mf.grade; } catch (e) { return false; } });
     if (mf.sido !== '전체') us = us.filter(u => u.region && u.region.sido === mf.sido);
     if (mf.cat !== '0') us = us.filter(u => (u.cats || []).includes(Number(mf.cat)));
     if (mf.edu === '이수') us = us.filter(u => u.eduStep1Given || certs().some(c => c.userId === u.id));
@@ -96,26 +103,41 @@
     if (mf.arrears === '미납 있음') us = us.filter(u => S.arrears(u.id).total > 0);
     if (mf.q) us = us.filter(u => (u.name + u.email + u.phone).includes(mf.q));
     const ap = apps().filter(a => mf.scope === '전체' || (a.data.scope || '국내') === mf.scope);
-    return '<div class="admin-panel"><h3>회원 목록 (' + us.length + '명)</h3><div class="admin-toolbar">' +
+    const typeChips = '<div class="mf-chips" role="group" aria-label="회원 유형 필터">' +
+      ['전체', 'employer', 'seeker', 'branch'].map(v => '<button type="button" class="mf-chip' + (mf.type === v ? ' active' : '') + ' ' + (v === '전체' ? '' : 'mtype-' + v) + '" data-mf-type="' + v + '">' + (v === '전체' ? '전체' : (S.typeMeta(v).icon + ' ' + mtName(v))) + ' <b>' + (v === '전체' ? all.length : cntType[v]) + '</b></button>').join('') + '</div>';
+    const gradeChips = '<div class="mf-chips" role="group" aria-label="회원 등급 필터">' +
+      '<button type="button" class="mf-chip' + (mf.grade === '전체' ? ' active' : '') + '" data-mf-grade="전체">전체 등급 <b>' + all.length + '</b></button>' +
+      S.MEMBER_GRADES.map(g => { const gl = S.gradeMeta ? S.gradeMeta(g.key) : g; return '<button type="button" class="mf-chip ' + g.cls + (mf.grade === g.key ? ' active' : '') + '" data-mf-grade="' + g.key + '">' + esc(gl.label) + ' <b>' + cntGrade[g.key] + '</b></button>'; }).join('') + '</div>';
+    const gradeCards = '<div class="mgrade-cards">' + S.MEMBER_GRADES.map(g => { const gl = S.gradeMeta ? S.gradeMeta(g.key) : g; return '<div class="mgrade-card ' + g.cls + '"><span class="mgrade-badge ' + g.cls + '">' + esc(gl.label) + '</span><b>' + cntGrade[g.key] + '</b><small>명 · 자동 산정 + 관리자 지정</small></div>'; }).join('') + '</div>';
+    const gradeSel = (u) => {
+      const ov = u.gradeOverride && u.gradeOverride.grade ? u.gradeOverride.grade : 'auto';
+      return '<select data-u-grade="' + u.id + '" aria-label="회원 등급 변경"><option value="auto"' + (ov === 'auto' ? ' selected' : '') + '>자동 산정</option>' +
+        S.MEMBER_GRADES.map(g => '<option value="' + g.key + '"' + (ov === g.key ? ' selected' : '') + '>' + esc(g.label) + '</option>').join('') + '</select>';
+    };
+    return '<div class="admin-panel"><h3>회원 목록 (' + us.length + '명) <span class="sample-badge">구인 / 구직 / 지사·지부 · 5단계 등급</span></h3>' +
+      gradeCards + typeChips + gradeChips +
+      '<div class="admin-toolbar">' +
       '<input id="mfQ" placeholder="성명·이메일·전화 검색" value="' + esc(mf.q) + '">' +
-      '<select id="mfRole">' + ['전체', '구직자', '구인자'].map(v => '<option' + (mf.role === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
       '<select id="mfSido"><option>전체</option>' + S.REGIONS.map(r => '<option' + (mf.sido === r ? ' selected' : '') + '>' + r + '</option>').join('') + '</select>' +
       '<select id="mfCat"><option value="0">전체 분야</option>' + S.CATEGORIES.map(c => '<option value="' + c.id + '"' + (mf.cat === String(c.id) ? ' selected' : '') + '>' + c.id + '. ' + esc(c.name) + '</option>').join('') + '</select>' +
       '<select id="mfEdu">' + ['전체', '이수', '미이수'].map(v => '<option' + (mf.edu === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
       '<select id="mfArrears">' + ['전체', '미납 있음'].map(v => '<option' + (mf.arrears === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
       '<button class="btn btn-sm btn-outline" type="button" id="csvUsers">회원 CSV</button></div>' +
-      '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>성명/상호</th><th>구분</th><th>지역</th><th>관심 분야</th><th>신뢰</th><th>교육</th><th>미납</th><th>상태</th><th>처리</th></tr></thead><tbody>' +
+      '<p class="sec-note">※ 등급은 <strong>자동 산정</strong>(신뢰 점수·예치금·회비 완납·STEP 1 이수·이력/공고 등록·투입 완료)을 기본으로 하며, 오른쪽 드롭다운에서 <strong>관리자 수동 등급 변경(고정 지정)</strong>을 즉시 적용할 수 있습니다. 「자동 산정」을 고르면 자동 기준으로 되돌립니다.</p>' +
+      '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>성명/상호</th><th>회원 유형</th><th>지역</th><th>관심 분야</th><th>신뢰</th><th>등급</th><th>등급 변경</th><th>교육</th><th>미납</th><th>상태</th><th>처리</th></tr></thead><tbody>' +
       (us.length ? us.map(u => {
         const g = S.gradeOf(u.score == null ? 70 : u.score); const ar = S.arrears(u.id);
         const edu = u.eduStep1Given || certs().some(c => c.userId === u.id);
-        return '<tr><td>' + esc(u.name) + (u.sample ? ' <span class="sample-badge">샘플</span>' : '') + '<br><span class="muted">' + esc(u.email) + ' · ' + esc(u.phone) + '</span></td><td>' + (u.role === 'employer' ? '구인자' : '구직자') + '</td><td>' + esc((u.region && u.region.sido) || '-') + ' ' + esc((u.region && u.region.sigungu) || '') + '</td><td>' + esc((u.cats || []).map(id => S.catName(id)).join(', ') || '-') + '</td><td><strong>' + (u.score == null ? 70 : u.score) + '</strong> <span class="grade-pill ' + g.cls + '">' + esc(g.label) + '</span></td><td>' + (edu ? '<span class="pill ok">이수</span>' : '<span class="pill">미이수</span>') + '</td><td>' + (ar.total > 0 ? S.arrearsBadges(u.id) : '<span class="pill ok">없음</span>') + '</td><td>' + badgePill(u.status === 'active' ? '승인' : u.status === 'hold' ? '보류' : u.status) + '</td>' +
+        const gi = S.gradeInfo(u);
+        return '<tr><td>' + esc(u.name) + (u.sample ? ' <span class="sample-badge">샘플</span>' : '') + '<br><span class="muted">' + esc(u.email) + ' · ' + esc(u.phone) + '</span></td><td>' + S.typeBadge(u.role) + '</td><td>' + esc((u.region && u.region.sido) || '-') + ' ' + esc((u.region && u.region.sigungu) || '') + '</td><td>' + esc((u.cats || []).map(id => S.catName(id)).join(', ') || '-') + '</td><td><strong>' + (u.score == null ? 70 : u.score) + '</strong> <span class="grade-pill ' + g.cls + '">' + esc(g.label) + '</span></td><td>' + S.gradeBadge(gi.key) + (gi.overridden ? '<br><small class="muted">관리자 지정' + (gi.locked ? '·고정' : '') + '</small>' : '<br><small class="muted">자동</small>') + '</td><td>' + gradeSel(u) + '</td><td>' + (edu ? '<span class="pill ok">이수</span>' : '<span class="pill">미이수</span>') + '</td><td>' + (ar.total > 0 ? S.arrearsBadges(u.id) : '<span class="pill ok">없음</span>') + '</td><td>' + badgePill(u.status === 'active' ? '승인' : u.status === 'hold' ? '보류' : u.status) + '</td>' +
           '<td><button class="btn btn-sm btn-outline" type="button" data-u-status="' + u.id + '" data-val="active">승인</button><button class="btn btn-sm btn-ghost" type="button" data-u-status="' + u.id + '" data-val="hold">보류</button></td></tr>';
-      }).join('') : '<tr><td colspan="9" class="muted">조건에 맞는 회원이 없습니다.</td></tr>') + '</tbody></table></div></div>' +
+      }).join('') : '<tr><td colspan="11" class="muted">조건에 맞는 회원이 없습니다.</td></tr>') + '</tbody></table></div></div>' +
       '<div class="admin-panel"><h3>구직·구인 신청 접수 대장 (' + ap.length + '건) <span class="sample-badge">홈페이지 원스톱 접수</span></h3><div class="admin-toolbar"><select id="mfScope">' + ['전체', '국내', '국외'].map(v => '<option' + (mf.scope === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select><button class="btn btn-sm btn-outline" type="button" id="csvApps">신청 CSV</button></div>' +
       '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>접수번호</th><th>구분</th><th>국내/국외</th><th>성명/업체</th><th>지역</th><th>분야</th><th>형태·급여</th><th>상태</th><th>처리</th></tr></thead><tbody>' +
       (ap.length ? ap.slice(0, 80).map(a => '<tr><td>' + esc(a.no) + (a.sample ? ' <span class="sample-badge">샘플</span>' : '') + '<br><span class="muted">' + S.fmtDateTime(a.createdAt) + '</span></td><td>' + (a.type === 'seeker' ? '구직' : '구인') + '</td><td>' + (a.data.scope === '국외' ? '<span class="pill info">국외 · ' + esc(a.data.country || '') + '</span>' : '<span class="pill">국내</span>') + '</td><td>' + esc(a.data.name) + '<br><span class="muted">' + esc(a.data.phone) + '</span></td><td>' + esc(a.data.sido) + ' ' + esc(a.data.sigungu || '') + '</td><td>' + esc((a.data.cats || []).map(id => S.catName(id)).join(', ')) + '</td><td>' + esc(a.data.workType) + ' · ' + (a.data.pay ? esc(a.data.payType) + ' ' + S.num(a.data.pay) + '원' : '협의') + '</td><td>' + badgePill(a.status) + '</td>' +
         '<td><button class="btn btn-sm btn-outline" type="button" data-app-status="' + a.id + '" data-val="승인">승인</button><button class="btn btn-sm btn-ghost" type="button" data-app-status="' + a.id + '" data-val="보류">보류</button></td></tr>').join('') : '<tr><td colspan="9" class="muted">접수된 신청서가 없습니다. (홈페이지 신청서 제출 시 즉시 등록)</td></tr>') + '</tbody></table></div></div>';
   }
+
 
   /* ---------- 신뢰 점수 ---------- */
   const sf = { grade: '전체' };
@@ -490,6 +512,11 @@
   function onClick(e) {
     const t = e.target;
     const act = (attr) => { const el = t.closest('[' + attr + ']'); return el ? el.getAttribute(attr) : null; };
+    // 회원 유형·등급 필터 칩
+    const mtc = t.closest ? t.closest('[data-mf-type]') : null;
+    if (mtc) { mf.type = mtc.getAttribute('data-mf-type'); render(); return; }
+    const mgc = t.closest ? t.closest('[data-mf-grade]') : null;
+    if (mgc) { mf.grade = mgc.getAttribute('data-mf-grade'); render(); return; }
     // CSV buttons
     const csv = t.closest('[data-csv]'); if (csv) { exportCsv(csv.getAttribute('data-csv')); return; }
     if (t.closest('#csvUsers')) return exportCsv('users');
@@ -650,8 +677,22 @@
       m.stage = val; m.updatedAt = new Date().toISOString(); m.stageLog = m.stageLog || []; m.stageLog.push({ ts: m.updatedAt, stage: val });
       store.set(K.matches, list); S.ui.toast('매칭 단계 → ' + val); render(); return;
     }
-    if (t.id === 'mfQ' || t.id === 'mfRole' || t.id === 'mfSido' || t.id === 'mfCat' || t.id === 'mfEdu' || t.id === 'mfArrears' || t.id === 'mfScope') {
-      if (t.id === 'mfQ') mf.q = t.value.trim(); if (t.id === 'mfRole') mf.role = t.value; if (t.id === 'mfSido') mf.sido = t.value; if (t.id === 'mfCat') mf.cat = t.value; if (t.id === 'mfEdu') mf.edu = t.value; if (t.id === 'mfArrears') mf.arrears = t.value; if (t.id === 'mfScope') mf.scope = t.value;
+    if (t.getAttribute && t.getAttribute('data-u-grade')) {
+      const id = t.getAttribute('data-u-grade'); const val = t.value;
+      const list = users(); const u = S.byId(list, id); if (!u) return;
+      const gi = S.gradeInfo ? S.gradeInfo(u) : null;
+      if (val === 'auto') { u.gradeOverride = null; S.auth.update(u); S.ui.toast(u.name + ' → 자동 산정 등급 ' + (gi ? gi.autoMeta.label : '') + ' 적용'); }
+      else {
+        const from = gi ? gi.key : u.grade;
+        u.gradeOverride = { grade: val, locked: true, by: '관리자', at: new Date().toISOString() };
+        u.gradeLog = u.gradeLog || []; u.gradeLog.push({ ts: new Date().toISOString(), from, to: val, by: '관리자', note: '수동 등급 변경(고정)' });
+        S.auth.update(u); S.ui.toast(u.name + ' → ' + S.gradeMeta(val).label + ' (관리자 지정·고정)');
+      }
+      if (S.refreshHeader) S.refreshHeader();
+      render(); return;
+    }
+    if (t.id === 'mfQ' || t.id === 'mfSido' || t.id === 'mfCat' || t.id === 'mfEdu' || t.id === 'mfArrears' || t.id === 'mfScope') {
+      if (t.id === 'mfQ') mf.q = t.value.trim(); if (t.id === 'mfSido') mf.sido = t.value; if (t.id === 'mfCat') mf.cat = t.value; if (t.id === 'mfEdu') mf.edu = t.value; if (t.id === 'mfArrears') mf.arrears = t.value; if (t.id === 'mfScope') mf.scope = t.value;
       render(); return;
     }
     if (t.id === 'sfGrade') { sf.grade = t.value; render(); return; }
@@ -702,7 +743,13 @@
     const u2 = mk('(샘플)구직자B', 'seeker', 'sample.seeker2@example.invalid', '010-0000-0002', '경북', '구미시', [1, 12]); u2.score = 65; u2.membership = { enabled: true, joinMonth: S.addMonths(S.ym(), -3), paidThrough: S.addMonths(S.ym(), -3), statuses: {}, unpaidLogged: [], monthlyFee: S.wage.get().memberMonthlyCap };
     const u3 = mk('(샘플)식당사장A', 'employer', 'sample.employer1@example.invalid', '010-0000-0003', '경북', '구미시', [2, 3]); u3.score = 75; u3.membership = { enabled: true, joinMonth: S.addMonths(S.ym(), -2), paidThrough: S.addMonths(S.ym(), -2), statuses: {}, unpaidLogged: [], monthlyFee: S.wage.get().memberMonthlyCap };
     const u4 = mk('(샘플)물류업체B', 'employer', 'sample.employer2@example.invalid', '010-0000-0004', '경기', '평택시', [13, 14]); u4.score = 70;
-    [u1, u2, u3, u4].forEach(u => us.push(u)); S.auth.save(us);
+    const u5 = mk('(샘플)경남지부', 'branch', 'sample.branch@example.invalid', '010-0000-0005', '경남', '창원시', [13]); u5.score = 80; u5.eduStep1Given = true;
+    u3.eduStep1Given = true;
+    [u1, u2, u3, u4, u5].forEach(u => us.push(u)); S.auth.save(us);
+    try {
+      if (S.resumes) S.resumes.upsert({ id: 'RS-SAMPLE1', userId: u1.id, scope: '국내', cats: [2, 11], chips: ['주방보조'], career: '1~3년', careerDetail: '[샘플] 식당 주방보조 2년', certs: ['보건증'], sido: '경북', sigungu: '구미시', commute: '출퇴근', move: '', workTypes: ['정기'], days: ['월', '화', '수', '목', '금'], timeSlots: ['오전'], startDate: '', payType: '시급', pay: 12000, negotiable: false, langs: ['한국어'], langLevel: '회화 가능', intro: '[샘플] 성실하게 일합니다.', strengths: '[샘플] 손이 빠름', cautions: '', status: '구직 중(적극)', sample: true, updatedAt: new Date().toISOString() });
+      if (S.jobs) S.jobs.upsert({ id: 'JB-SAMPLE1', userId: u3.id, ownerName: u3.name, title: '[샘플] 식당 점심 주방보조 2명', headcount: 2, status: '모집중', scope: '국내', country: '', sido: '경북', sigungu: '구미시', address: '[샘플] 구미시 인의동', cats: [2], chips: ['주방보조'], workType: '정기', periodType: '장기', startDate: '', endDate: '', days: ['월', '화', '수', '목', '금'], timeStart: '10:00', timeEnd: '15:00', breakMin: '60', payType: '시급', pay: 12000, payDay: '매월 10일', payFlags: ['주휴수당', '4대보험'], exp: '무관', licenses: ['보건증'], licCustom: '', ageMin: '', ageMax: '', foreign: '협의', lang: '무관', commute: ['식사 제공'], benefits: '[샘플] 중식 제공', preferred: '[샘플] 인근 거주자', prepare: '[샘플] 신분증, 보건증', detail: '[샘플] 찬모 보조 · 설거지 보조', deadline: '', contactMethod: '전화', contactPhone: u3.phone, sample: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    } catch (e) {}
     // 샘플 점수 이력
     S.trust.addScore(u1.id, 10, 'EDU_STEP1', 'STEP 1 현장교육 이수 (샘플)', { by: '시스템 자동' });
     S.trust.addScore(u2.id, -5, 'LATE', '사전 연락 없는 지각 (샘플)', { by: '구인자 평가(샘플)', memo: '샘플 기록', factChecked: true });

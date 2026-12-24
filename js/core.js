@@ -23,6 +23,8 @@
 
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   S.esc = esc;
+  S.maskPhone = (p) => { const d = String(p || '').replace(/[^0-9]/g, ''); if (d.length < 8) return String(p || ''); return d.slice(0, 3) + '-****-' + d.slice(-4); };
+  S.maskEmail = (e) => { const s = String(e || ''); const i = s.indexOf('@'); if (i < 1) return s; const id = s.slice(0, i), dom = s.slice(i + 1); return id.slice(0, Math.min(2, id.length)) + '***@' + dom.replace(/^(.)/, '$1***'); };
   S.uid = (p) => (p || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   S.won = (n) => (Number(n) || 0).toLocaleString('ko-KR') + '원';
   S.num = (n) => (Number(n) || 0).toLocaleString('ko-KR');
@@ -186,6 +188,8 @@
       const user = {
         id: S.uid('U-'), role: p.role, name: p.name, phone: p.phone, email: p.email.toLowerCase(),
         region: { sido: p.sido, sigungu: p.sigungu || '' }, cats: p.cats || [],
+        bizNo: p.bizNo || '', manager: p.manager || '', address: p.address || '', branchName: p.branchName || '', branchBiz: p.branchBiz || '',
+        gradeOverride: null, gradeLog: [{ ts: new Date().toISOString(), from: '', to: 'associate', by: '가입 즉시', note: p.role }],
         salt, pwHash: await hashPw(p.password, salt),
         terms: { tos: !!p.tos, privacy: !!p.privacy, marketing: !!p.marketing },
         score: S.TRUST.start, scoreLogs: [{ ts: new Date().toISOString(), delta: S.TRUST.start, code: 'START', reason: '신규 가입 기본 점수', memo: '', by: '시스템', factChecked: true }],
@@ -476,14 +480,15 @@
 
   /* ---------- 로그인·가입 모달 ---------- */
   let pendingAction = null;
-  ui.openAuth = function (reason, after) {
+  let justSignedUp = null;
+  ui.openAuth = function (reason, after, tab) {
     pendingAction = after || null;
     const html = '<h3>회원가입 · 로그인</h3>' +
       '<p class="form-hint" style="margin-top:4px">' + esc(reason || '회원 서비스를 이용하려면 로그인해 주세요.') + '</p>' +
       '<div class="demo-note">현재 화면은 <strong>미리보기(데모) 버전</strong>입니다 — 실서버 DB/문자 본인인증 연동 전까지 회원 정보는 <strong>현재 브라우저에만 임시 저장</strong>됩니다. 비밀번호는 평문으로 저장하지 않고 해시(SHA-256)로만 보관합니다.</div>' +
       '<div class="auth-tabs"><button type="button" data-auth-tab="login" class="active">로그인</button><button type="button" data-auth-tab="signup">회원가입</button></div>' +
       '<div id="authBody"></div>';
-    ui.modal(html, { onOpen: (m) => { renderAuthBody(m, 'login'); m.querySelectorAll('[data-auth-tab]').forEach(b => b.addEventListener('click', () => renderAuthBody(m, b.getAttribute('data-auth-tab')))); } });
+    ui.modal(html, { onOpen: (m) => { renderAuthBody(m, tab === 'signup' ? 'signup' : 'login'); m.querySelectorAll('[data-auth-tab]').forEach(b => b.addEventListener('click', () => renderAuthBody(m, b.getAttribute('data-auth-tab')))); } });
   };
   function renderAuthBody(modal, tab) {
     const body = modal.querySelector('#authBody');
@@ -501,10 +506,15 @@
         afterAuth(r.user);
       });
     } else {
+      const tt = (k, d) => { try { const v = S.t ? S.t(k) : ''; return (v && v !== k) ? v : d; } catch (e) { return d; } };
+      const typeCards = '<div class="mtype-cards" role="radiogroup" aria-label="' + esc(tt('mt.label', '회원 유형 선택')) + '">' +
+        '<label class="mtype-card mtype-employer"><input type="radio" name="suRole" value="employer"><span class="mtype-ico">🏢</span><strong>' + esc(tt('mt.employer', '구인회원')) + '</strong><small>' + esc(tt('mt.employer.sub', '사업장·업체 — 구인 공고 등록')) + '</small></label>' +
+        '<label class="mtype-card mtype-seeker"><input type="radio" name="suRole" value="seeker" checked><span class="mtype-ico">🙋</span><strong>' + esc(tt('mt.seeker', '구직회원')) + '</strong><small>' + esc(tt('mt.seeker.sub', '일자리 찾는 분 — 이력·희망조건 등록')) + '</small></label>' +
+        '<label class="mtype-card mtype-branch"><input type="radio" name="suRole" value="branch"><span class="mtype-ico">🏛</span><strong>' + esc(tt('mt.branch', '지사·지부')) + '</strong><small>' + esc(tt('mt.branch.sub', '지역 지사·지부 — 운영·관리')) + '</small></label>' +
+        '</div>' +
+        '<div class="mtype-grade-note">' + esc(tt('mt.grade.note', '가입 즉시 일반(준회원) 등급으로 시작하며, STEP 1 교육 이수와 이력·공고 등록 등 활동에 따라 정회원 → 우수회원 → VIP로 자동 승급됩니다.')) + '</div>';
       body.innerHTML = '<form id="signupForm" class="form-grid" autocomplete="off">' +
-        '<div class="field field-wide"><label>회원 구분 <em>*</em></label><div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<label class="checkline"><input type="radio" name="suRole" value="seeker" checked> 구직자 회원 (일반·현장 인력)</label>' +
-        '<label class="checkline"><input type="radio" name="suRole" value="employer"> 구인자 회원 (사장님·업체)</label></div></div>' +
+        '<div class="field field-wide"><label>' + esc(tt('mt.label', '회원 유형')) + ' <em>*</em></label>' + typeCards + '</div>' +
         '<div class="field"><label for="suName" id="suNameLabel">성명 <em>*</em></label><input id="suName" type="text" required></div>' +
         '<div class="field"><label for="suPhone">휴대폰 <em>*</em></label><input id="suPhone" type="tel" required placeholder="010-0000-0000"></div>' +
         '<div class="field"><label for="suEmail">이메일 (아이디) <em>*</em></label><input id="suEmail" type="email" required></div>' +
@@ -512,6 +522,16 @@
         '<div class="field"><label for="suPw2">비밀번호 확인 <em>*</em></label><input id="suPw2" type="password" minlength="8" required></div>' +
         '<div class="field"><label for="suSido">거주 지역 (시·도) <em>*</em></label><select id="suSido">' + S.REGIONS.map(r => '<option>' + r + '</option>').join('') + '</select></div>' +
         '<div class="field"><label for="suSigungu">시·군·구</label><input id="suSigungu" type="text" placeholder="예: 구미시"></div>' +
+
+        '<div class="emp-only field-wide" id="suEmpFields" hidden><h4 class="pform-h">🏢 구인회원 사업장 정보</h4></div>' +
+        '<div class="emp-only field" hidden><label for="suBizNo">사업자등록번호 <em>*</em></label><input id="suBizNo" type="text" placeholder="예: 123-45-67890" inputmode="numeric"></div>' +
+        '<div class="emp-only field" hidden><label for="suManager">담당자 <em>*</em></label><input id="suManager" type="text" placeholder="예: 홍길동 실장"></div>' +
+        '<div class="emp-only field field-wide" hidden><label for="suAddress">사업장 소재지 <em>*</em></label><input id="suAddress" type="text" placeholder="예: 경북 구미시 인의동 ○○로 12, 1층"></div>' +
+
+        '<div class="branch-only field field-wide" id="suBranchFields" hidden><h4 class="pform-h">🏛 지사·지부 정보</h4></div>' +
+        '<div class="branch-only field" hidden><label for="suBranchName">지사·지부명 · 소속</label><input id="suBranchName" type="text" placeholder="예: 구미지부 / OO단체"></div>' +
+        '<div class="branch-only field" hidden><label for="suBranchBiz">사업자등록 여부</label><select id="suBranchBiz"><option>있음</option><option>없음 (준비 중)</option></select></div>' +
+
         '<div class="field field-wide"><label>관심 분야 (16개 대분류 · 복수 선택)</label><div class="cat-checks" id="suCats">' + S.CATEGORIES.map(c => '<label><input type="checkbox" value="' + c.id + '"> ' + esc(c.name) + '</label>').join('') + '</div></div>' +
         '<label class="checkline field-wide"><input type="checkbox" id="suMember"> 회원제 가입 (월회비 ' + S.num(wage.get().memberMonthlyCap) + '원 이하 · 선택) — 사전충전 예치금 또는 입금 확인으로 납부</label>' +
         '<label class="checkline field-wide"><input type="checkbox" id="suTos" required> <span>이용약관 동의 <em>*</em> <button type="button" class="linklike" style="color:#e8750a;font-weight:700" data-terms="tos">보기</button></span></label>' +
@@ -519,28 +539,45 @@
         '<label class="checkline field-wide"><input type="checkbox" id="suMarketing"> 마케팅·채용정보 수신 동의 (선택)</label>' +
         '<div class="field-wide"><button class="btn btn-primary btn-block" type="submit">회원가입 완료</button></div>' +
         '<p class="error-text field-wide" id="signupErr"></p></form>';
-      const roleRadios = body.querySelectorAll('input[name="suRole"]');
-      roleRadios.forEach(r => r.addEventListener('change', () => {
-        const emp = body.querySelector('input[name="suRole"]:checked').value === 'employer';
-        body.querySelector('#suNameLabel').innerHTML = (emp ? '업체명(상호)' : '성명') + ' <em>*</em>';
-        body.querySelector('#suName').placeholder = emp ? '예: OO식당' : '예: 홍길동';
-      }));
+      const syncType = () => {
+        const role = (body.querySelector('input[name="suRole"]:checked') || {}).value || 'seeker';
+        const emp = role === 'employer', br = role === 'branch';
+        const lbl = emp ? '업체명(상호)' : br ? '지사·지부명 / 성명' : '성명';
+        const ph = emp ? '예: OO식당' : br ? '예: 구미지부 / 홍길동' : '예: 홍길동';
+        body.querySelector('#suNameLabel').innerHTML = lbl + ' <em>*</em>';
+        body.querySelector('#suName').placeholder = ph;
+        body.querySelectorAll('.emp-only').forEach(el => { el.hidden = !emp; });
+        body.querySelectorAll('.branch-only').forEach(el => { el.hidden = !br; });
+      };
+      body.querySelectorAll('input[name="suRole"]').forEach(r => r.addEventListener('change', syncType));
+      syncType();
       body.querySelectorAll('[data-terms]').forEach(b => b.addEventListener('click', () => { S.ui.showTerms(b.getAttribute('data-terms')); }));
       body.querySelector('#signupForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const err = body.querySelector('#signupErr'); err.textContent = '';
+        const role = (body.querySelector('input[name="suRole"]:checked') || {}).value || 'seeker';
         const pw = body.querySelector('#suPw').value, pw2 = body.querySelector('#suPw2').value;
         if (pw.length < 8) { err.textContent = '비밀번호는 8자 이상이어야 합니다.'; return; }
         if (pw !== pw2) { err.textContent = '비밀번호가 서로 다릅니다.'; return; }
         if (!body.querySelector('#suTos').checked || !body.querySelector('#suPrivacy').checked) { err.textContent = '필수 약관에 동의해 주세요.'; return; }
+        const bizNo = body.querySelector('#suBizNo') ? body.querySelector('#suBizNo').value.trim() : '';
+        const manager = body.querySelector('#suManager') ? body.querySelector('#suManager').value.trim() : '';
+        const address = body.querySelector('#suAddress') ? body.querySelector('#suAddress').value.trim() : '';
+        if (role === 'employer') {
+          if (!bizNo || !manager || !address) { err.textContent = '구인회원은 사업자등록번호·담당자·사업장 소재지를 입력해 주세요.'; return; }
+        }
         const cats = Array.from(body.querySelectorAll('#suCats input:checked')).map(i => Number(i.value));
         const r = await auth.signup({
-          role: body.querySelector('input[name="suRole"]:checked').value, name: body.querySelector('#suName').value.trim(),
+          role, name: body.querySelector('#suName').value.trim(),
           phone: body.querySelector('#suPhone').value.trim(), email: body.querySelector('#suEmail').value.trim(),
           password: pw, sido: body.querySelector('#suSido').value, sigungu: body.querySelector('#suSigungu').value.trim(),
-          cats, member: body.querySelector('#suMember').checked, tos: true, privacy: true, marketing: body.querySelector('#suMarketing').checked
+          cats, member: body.querySelector('#suMember').checked, tos: true, privacy: true, marketing: body.querySelector('#suMarketing').checked,
+          bizNo, manager, address,
+          branchName: body.querySelector('#suBranchName') ? body.querySelector('#suBranchName').value.trim() : '',
+          branchBiz: body.querySelector('#suBranchBiz') ? body.querySelector('#suBranchBiz').value : ''
         });
         if (!r.ok) { err.textContent = r.error; return; }
+        justSignedUp = r.user.role;
         afterAuth(r.user);
       });
     }
@@ -548,6 +585,13 @@
   function afterAuth(user) {
     ui.closeModal(); S.refreshHeader(); S.router.render();
     ui.toast(user.name + '님 환영합니다! 로그인되었습니다.');
+    const role = justSignedUp; justSignedUp = null;
+    if (role && S.profile) {
+      setTimeout(() => {
+        if (role === 'employer') S.profile.openJobForm(null);
+        else if (role === 'seeker') S.profile.openResumeForm();
+      }, 180);
+    }
     const cb = pendingAction; pendingAction = null; if (cb) setTimeout(cb, 60);
   }
   S.ui.requireLogin = function (reason, after) {
@@ -600,15 +644,16 @@
     const box = document.getElementById('headerAuth'); if (!box) return;
     const me = auth.me();
     if (me) {
-      const roleTxt = me.role === 'employer' ? '구인자' : '구직자';
+      const tm = S.typeMeta ? S.typeMeta(me.role) : null;
+      const gi = S.gradeInfo ? S.gradeInfo(me) : null;
       const lg2 = (k, d) => (S.t ? S.t(k) : d);
-      box.innerHTML = '<span class="pill info auth-name">' + esc(roleTxt) + ' · ' + esc(me.name) + '</span><a class="btn btn-sm btn-outline" href="#mypage">' + esc(lg2('cta.mypage', '마이페이지')) + '</a><button class="btn btn-sm btn-ghost" type="button" id="logoutBtn">' + esc(lg2('cta.logout', '로그아웃')) + '</button>';
+      box.innerHTML = '<span class="auth-chip" title="' + esc(me.email) + '">' + (tm ? '<span class="mtype-badge ' + tm.cls + '" title="' + esc(tm.label) + '">' + tm.icon + ' ' + esc(tm.label) + '</span>' : '') + '<span class="auth-name">' + esc(me.name) + '</span>' + (gi ? S.gradeBadge(gi.key) : '') + '</span><a class="btn btn-sm btn-outline" href="#mypage">' + esc(lg2('cta.mypage', '마이페이지')) + '</a><button class="btn btn-sm btn-ghost" type="button" id="logoutBtn">' + esc(lg2('cta.logout', '로그아웃')) + '</button>';
       box.querySelector('#logoutBtn').addEventListener('click', () => { auth.logout(); S.refreshHeader(); S.router.render(); ui.toast('로그아웃되었습니다.'); });
     } else {
       const lg = (k, d) => (S.t ? S.t(k) : d);
       box.innerHTML = '<button class="btn btn-sm btn-outline" type="button" id="headerLoginBtn">' + esc(lg('cta.login', '로그인')) + '</button><button class="btn btn-sm btn-primary" type="button" id="headerSignupBtn">' + esc(lg('cta.signup', '회원가입')) + '</button>';
       box.querySelector('#headerLoginBtn').addEventListener('click', () => ui.openAuth('로그인하고 매칭·신청·교육 확인증을 이용하세요.'));
-      box.querySelector('#headerSignupBtn').addEventListener('click', () => ui.openAuth('회원가입 후 매칭·신청·교육 확인증을 이용하세요.', () => { /* 가입 직후 */ }));
+      box.querySelector('#headerSignupBtn').addEventListener('click', () => ui.openAuth('회원가입 후 매칭·신청·교육 확인증을 이용하세요.', () => { /* 가입 직후 */ }, 'signup'));
     }
   };
 

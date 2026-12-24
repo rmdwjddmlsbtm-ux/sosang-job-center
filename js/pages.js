@@ -151,6 +151,93 @@
   };
 
   /* ================= 마이페이지 ================= */
+  const SEEKER_STATUS_PAGES = ['구직 중(적극)', '조건 맞으면 협의', '휴식·마감'];
+  const GRADE_BENEFITS = {
+    associate: ['gr.1.b1', 'gr.1.b2', 'gr.1.b3'], regular: ['gr.2.b1', 'gr.2.b2', 'gr.2.b3'], excellent: ['gr.3.b1', 'gr.3.b2', 'gr.3.b3'], vip: ['gr.4.b1', 'gr.4.b2', 'gr.4.b3'], branch: ['gr.5.b1', 'gr.5.b2', 'gr.5.b3']
+  };
+  const GRADE_COND = { associate: 'gr.1.c', regular: 'gr.2.c', excellent: 'gr.3.c', vip: 'gr.4.c', branch: 'gr.5.c' };
+  function grT(k, d) { try { const v = S.t ? S.t(k) : ''; return (v && v !== k) ? v : d; } catch (e) { return d; } }
+
+  function gradeTableHtml() {
+    return '<div class="admin-table-wrap" style="margin-top:8px"><table class="admin-table small"><thead><tr><th>등급</th><th>자동 산정 기준</th><th>혜택</th></tr></thead><tbody>' +
+      S.MEMBER_GRADES.map(g => '<tr><td>' + S.gradeBadge(g.key) + '</td><td>' + esc(grT(GRADE_COND[g.key], '')) + '</td><td>' + esc((GRADE_BENEFITS[g.key] || []).map(k => grT(k, '')).join(' · ')) + '</td></tr>').join('') +
+      '</tbody></table></div>' +
+      '<p class="form-hint">※ 자동 산정 기준 신뢰 점수(0~100) · 예치금 잔액 · 회원제 회비 납부 개월 · STEP 1 이수 · 투입 완료 건수. 관리자 페이지에서 등급 수동 변경·고정 지정이 가능합니다.</p>';
+  }
+
+  function gradeCardHtml(me, gi) {
+    const m = gi.meta;
+    return '<div class="mp-card mp-wide grade-card ' + m.cls + '">' +
+      '<div class="grade-head"><div><h3>내 회원등급 ' + S.gradeBadge(gi.key) + '</h3>' +
+      '<p class="form-hint">' + (gi.overridden ? '관리자 지정 등급' + (gi.locked ? ' (고정)' : '') + ' · 자동 산정 등급: ' + gi.autoMeta.label : '자동 산정 등급 — 신뢰 점수·예치금·회비 완납·활동 기준') + '</p></div>' +
+      '<div class="grade-head-badges">' + S.typeBadge(me.role) + '</div></div>' +
+      '<ul class="grade-benefit-list">' + (GRADE_BENEFITS[gi.key] || []).map(k => '<li>' + esc(grT(k, '')) + '</li>').join('') + '</ul>' +
+      (gi.next ? '<div class="grade-next"><strong>다음 등급 ' + S.gradeBadge(gi.next.key) + ' 까지 남은 조건</strong><ul class="grade-conds">' + gi.conds.map(c => '<li class="' + (c.met ? 'ok' : 'no') + '">' + (c.met ? '✓' : '○') + ' ' + esc(c.label) + '</li>').join('') + '</ul></div>' :
+        '<p class="form-hint">최고 등급입니다 — 지사·지부 개설·운영 문의는 010-8431-5550.</p>') +
+      '<details class="grade-table"><summary>5단계 회원등급 기준표 보기</summary>' + gradeTableHtml() + '</details>' +
+      '</div>';
+  }
+
+  function recJobHtml(r) {
+    const j = r.job;
+    return '<div class="mini-item rec-item"><strong>' + esc(j.title) + ' <span class="pill ok">적합도 ' + r.pct + '%</span></strong>' +
+      '<div class="row"><span class="pill">' + esc(S.catName((j.cats || [1])[0])) + '</span><span class="pill">' + esc(j.sido) + ' ' + esc(j.sigungu || '') + '</span><span class="pill">' + esc(j.workType) + '</span><span class="pill">' + esc(j.payType) + ' ' + S.num(j.pay) + '원</span></div>' +
+      '<div class="match-reasons">' + r.reasons.slice(0, 4).map(x => '<span class="reason ' + (x.ok ? 'ok' : 'no') + '">' + esc(x.t) + '</span>').join('') + '</div>' +
+      '<div class="match-actions"><a class="btn btn-sm btn-outline" href="#match">바로매칭에서 보기</a></div></div>';
+  }
+  function recSeekerHtml(r) {
+    const u = r.user || {};
+    return '<div class="mini-item rec-item"><strong>' + esc(u.name || '구직회원') + ' <span class="pill ok">적합도 ' + r.pct + '%</span></strong>' +
+      '<div class="row"><span class="pill">' + esc((r.resume.cats || []).map(id => S.catName(id)).join('·')) + '</span><span class="pill">' + esc(r.resume.career || '-') + '</span><span class="pill">' + esc(r.resume.sido || '') + ' ' + esc(r.resume.sigungu || '') + '</span>' + (r.resume.certs || []).slice(0, 2).map(c => '<span class="tag tag-grey">' + esc(c) + '</span>').join('') + '</div>' +
+      '<p class="form-hint">개인 연락처는 비공개 — 매칭 제안 후 센터 중개로 연결됩니다.</p>' +
+      '<div class="match-actions"><a class="btn btn-sm btn-outline" href="#match">바로매칭(구인자 모드)에서 보기</a></div></div>';
+  }
+
+  function employerPanel(me) {
+    const jobs = S.jobs.my(me.id);
+    const recs = S.profile.recommendSeekers(me, 5);
+    return '<div class="mp-card mp-wide type-panel">' +
+      '<div class="panel-head"><h3>🏢 구인회원 대시보드 — 내 구인 공고 (' + jobs.length + ')</h3><button class="btn btn-sm btn-primary" type="button" id="mpNewJob">+ 새 구인 공고 등록</button></div>' +
+      '<p class="form-hint">구인 조건(분야·세부 직종·근무지·요일·시간·급여·자격·복리후생·마감일)을 상세히 등록하면 바로매칭에 실시간 노출되고 구직회원이 지원(관심 표시)할 수 있습니다. 최저임금 미만·건설일용 10% 상한은 자동으로 확인됩니다.</p>' +
+      '<div class="mini-list" id="mpJobList">' + (jobs.length ? jobs.map(j => S.profile.jobCardHtml(j)).join('') : '<div class="empty">아직 등록한 구인 공고가 없습니다. <strong>새 구인 공고 등록</strong>으로 첫 공고를 올려 보세요.</div>') + '</div>' +
+      '<h4 class="mp-sub-h">추천 인재 (적합도 %)</h4><div class="mini-list" id="mpRecs">' + (recs.length ? recs.map(recSeekerHtml).join('') : '<div class="empty">구직회원 이력이 등록되면 여기에 적합도 순으로 표시됩니다.</div>') + '</div>' +
+      '</div>';
+  }
+
+  function seekerPanel(me) {
+    const res = S.resumes.get(me.id);
+    const recs = S.profile.recommendJobs(me, 5);
+    let summ = '<div class="empty">아직 이력·희망조건을 등록하지 않았습니다. <strong>이력·희망조건 등록</strong>에서 희망 직종·경력·자격·지역·급여를 입력하면 구인 공고와 자동 매칭됩니다.</div>';
+    if (res) {
+      summ = '<div class="resume-summary"><dl class="rs-dl">' +
+        '<dt>희망 분야</dt><dd>' + esc((res.cats || []).map(id => S.catName(id)).join(', ')) + (res.chips && res.chips.length ? ' <span class="muted">(' + esc(res.chips.join(' · ')) + ')</span>' : '') + '</dd>' +
+        '<dt>세부 직종</dt><dd>' + esc((res.chips || []).join(' · ') || '-') + '</dd>' +
+        '<dt>경력</dt><dd>' + esc(res.career || '-') + (res.careerDetail ? ' — ' + esc(res.careerDetail) : '') + '</dd>' +
+        '<dt>자격·면허</dt><dd>' + esc(((res.certs || []).concat(res.certCustom ? [res.certCustom] : [])).join(', ') || '-') + (S.gradeInfo(me).stats.edu ? ' <span class="pill ok">STEP 1 이수</span>' : ' <span class="pill warn">STEP 1 미이수</span>') + '</dd>' +
+        '<dt>희망 근무지</dt><dd>' + esc((res.scope === '국외' ? '국외 · ' + (res.country || '') : '국내 · ' + (res.sido || '') + ' ' + (res.sigungu || ''))) + ' · ' + esc(res.commute || '-') + (res.move ? ' (' + esc(res.move) + ')' : '') + '</dd>' +
+        '<dt>근무 형태</dt><dd>' + esc((res.workTypes || []).join(', ') || '-') + ' · ' + esc((res.days || []).join('') || '요일 무관') + ' · ' + esc((res.timeSlots || []).join(' · ') || '-') + (res.startDate ? ' · ' + esc(res.startDate) + '부터' : '') + '</dd>' +
+        '<dt>희망 급여</dt><dd>' + (res.pay ? esc(res.payType) + ' ' + S.num(res.pay) + '원' : '협의') + (res.negotiable ? ' <span class="pill">협의 가능</span>' : '') + '</dd>' +
+        '<dt>사용 언어</dt><dd>' + esc((res.langs || []).join(', ')) + ' (' + esc(res.langLevel || '') + ')</dd>' +
+        (res.intro ? '<dt>자기소개</dt><dd>' + esc(res.intro) + '</dd>' : '') +
+        (res.strengths ? '<dt>특기·강점</dt><dd>' + esc(res.strengths) + '</dd>' : '') +
+        (res.cautions ? '<dt>유의사항</dt><dd>' + esc(res.cautions) + '</dd>' : '') +
+        '</dl>' +
+        '<div class="match-actions" style="margin-top:8px"><label for="mpSeekerStatus" style="font-size:13px;font-weight:700">구직 상태</label><select id="mpSeekerStatus" class="mp-inline-select">' + SEEKER_STATUS_PAGES.map(s => '<option' + (res.status === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>';
+    }
+    return '<div class="mp-card mp-wide type-panel">' +
+      '<div class="panel-head"><h3>🙋 구직회원 대시보드 — 내 이력 · 희망조건</h3><button class="btn btn-sm btn-primary" type="button" id="mpEditResume">' + (res ? '이력·희망조건 수정' : '+ 이력·희망조건 등록') + '</button></div>' + summ +
+      '<h4 class="mp-sub-h">추천 구인 (적합도 %)</h4><div class="mini-list" id="mpRecs">' + (recs.length ? recs.map(recJobHtml).join('') : '<div class="empty">구인회원 공고가 등록되면 여기에 적합도 순으로 표시됩니다. <a href="#match" style="color:#e8750a;font-weight:700">바로매칭 가기 →</a></div>') + '</div>' +
+      '</div>';
+  }
+
+  function branchPanel(me) {
+    const apps = store.get(K.branches, []).filter(b => b.userId === me.id);
+    return '<div class="mp-card mp-wide type-panel"><div class="panel-head"><h3>🏛 지사·지부 대시보드</h3>' + S.typeBadge('branch') + '</div>' +
+      '<p class="form-hint">지사·지부 회원은 <strong>지사·지부</strong> 등급으로, 소속 지역의 구인·구직 회원 현황과 공고를 관리합니다. 지사·지부 개설·가입 신청은 「지사·지부」 화면에서 접수할 수 있습니다.</p>' +
+      (apps.length ? '<div class="mini-list">' + apps.map(a => '<div class="mini-item"><strong>' + esc(a.no) + ' · ' + esc(a.level) + ' — ' + esc(a.sido) + ' ' + esc(a.sigungu || '') + '</strong><div class="row"><span class="pill ' + (a.status === '승인' ? 'ok' : 'warn') + '">' + esc(a.status) + '</span><span class="muted">' + S.fmtDateTime(a.createdAt) + '</span></div></div>').join('') + '</div>' : '<p class="form-hint">아직 지사·지부 가입 신청 내역이 없습니다. <a href="#branch" style="color:#e8750a;font-weight:700">지사·지부 신청하기 →</a></p>') +
+      '<div class="match-actions"><a class="btn btn-sm btn-outline" href="#branch">지사·지부 화면</a><a class="btn btn-sm btn-outline" href="#match">바로매칭 보기</a></div></div>';
+  }
+
   S.mypage = {
     render() {
       const wrap = $('#mypageWrap'); if (!wrap) return;
@@ -161,6 +248,7 @@
         $('#mpLoginBtn').addEventListener('click', () => S.ui.openAuth('마이페이지는 로그인 후 이용할 수 있습니다.', () => S.mypage.render()));
         return;
       }
+      const gi = S.gradeInfo(me);
       const grade = S.gradeOf(me.score == null ? 70 : me.score);
       const ar = S.arrears(me.id);
       const bal = S.settle.balance(me.id);
@@ -172,11 +260,16 @@
       const pays = store.get(K.payments, []).filter(p => p.userId === me.id);
       const topups = S.settle.topups().filter(t => t.userId === me.id);
       const p = store.get(K.eduPrefix + me.id, {}); const nPass = S.EDU_MODULES.filter(m => p[m.id] && p[m.id].passed).length;
+      const roleLine = me.role === 'employer' ? '구인회원' + (me.bizNo ? ' · 사업자 ' + me.bizNo : '') + (me.manager ? ' · 담당자 ' + me.manager : '') : me.role === 'branch' ? '지사·지부' + (me.branchName ? ' · ' + me.branchName : '') : '구직회원';
+      let typePanel = '';
+      try { typePanel = me.role === 'employer' ? employerPanel(me) : me.role === 'branch' ? branchPanel(me) : seekerPanel(me); } catch (e) { typePanel = ''; }
 
-      wrap.innerHTML = '<div class="mp-grid">' +
+      wrap.innerHTML = gradeCardHtml(me, gi) + typePanel + '<div class="mp-grid">' +
         '<div class="mp-card"><h3>내 정보</h3><ul class="trust-list">' +
-          '<li><span>구분</span><strong>' + (me.role === 'employer' ? '구인자 회원' : '구직자 회원') + '</strong></li><li><span>성명/상호</span><strong>' + esc(me.name) + '</strong></li>' +
-          '<li><span>이메일(아이디)</span><strong>' + esc(me.email) + '</strong></li><li><span>휴대폰</span><strong>' + esc(me.phone) + '</strong></li>' +
+          '<li><span>회원 유형</span><strong>' + S.typeBadge(me.role) + '</strong></li>' +
+          '<li><span>구분</span><strong>' + esc(roleLine) + '</strong></li><li><span>성명/상호</span><strong>' + esc(me.name) + '</strong></li>' +
+          (me.role === 'employer' ? '<li><span>사업장 소재지</span><strong>' + esc(me.address || '-') + '</strong></li>' : '') +
+          '<li><span>이메일(아이디)</span><strong>' + esc(me.email) + '</strong></li><li><span>휴대폰</span><strong>' + esc(S.maskPhone ? S.maskPhone(me.phone) : me.phone) + '</strong></li>' +
           '<li><span>지역</span><strong>' + esc(me.region.sido + ' ' + me.region.sigungu) + '</strong></li><li><span>관심 분야</span><strong>' + esc((me.cats || []).map(id => S.catName(id)).join(', ') || '미설정') + '</strong></li>' +
           '<li><span>가입일</span><strong>' + S.fmtDate(me.createdAt) + '</strong></li>' +
           '<li><span>회원제</span><strong>' + (me.membership && me.membership.enabled ? (durs ? esc(durs.status) + ' · 월 ' + S.won(durs.fee) + ' · 다음 납부 ' + durs.nextDue : '가입') : '미가입') + '</strong></li></ul>' +
@@ -209,6 +302,12 @@
         '</div></div>';
 
       // 이벤트
+      const nj = $('#mpNewJob'); if (nj) nj.addEventListener('click', () => S.profile.openJobForm(null));
+      const er = $('#mpEditResume'); if (er) er.addEventListener('click', () => S.profile.openResumeForm());
+      const ss = $('#mpSeekerStatus'); if (ss) ss.addEventListener('change', () => {
+        const r = S.resumes.get(me.id); if (!r) return; r.status = ss.value; r.updatedAt = new Date().toISOString(); S.resumes.upsert(r);
+        S.ui.toast('구직 상태가 「' + ss.value + '」로 변경되었습니다.'); if (S.match && S.match.inited) S.match.run();
+      });
       $('#mpJoinMember') && $('#mpJoinMember').addEventListener('click', () => {
         const u = S.auth.me(); u.membership = { enabled: true, joinMonth: S.ym(), paidThrough: S.addMonths(S.ym(), -1), statuses: {}, unpaidLogged: [], monthlyFee: S.wage.get().memberMonthlyCap }; S.auth.update(u); S.ui.toast('회원제로 가입되었습니다 — 이번 달 회비는 납부 예정입니다.'); S.mypage.render();
       });
@@ -225,6 +324,7 @@
       }));
     }
   };
+
   function requestTopup(amount) {
     const me = S.auth.me(); if (!me) return;
     const list = S.settle.topups(); const d = new Date();
@@ -415,4 +515,31 @@
       if (S.admin && S.admin.refreshIfOpen) S.admin.refreshIfOpen();
     });
   });
+
+
+  /* 구인 공고 카드(마이페이지) 동작 위임 */
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    const ed = t.closest && t.closest('[data-job-edit]');
+    if (ed) { if (S.profile) S.profile.openJobForm(ed.getAttribute('data-job-edit')); return; }
+    const tg = t.closest && t.closest('[data-job-toggle]');
+    if (tg) {
+      const j = S.jobs.get(tg.getAttribute('data-job-toggle'));
+      if (j) { const next = j.status === '모집중' ? '마감' : '모집중'; S.jobs.setStatus(j.id, next); S.ui.toast('공고 상태가 「' + next + '」(으)로 변경되었습니다' + (next === '마감' ? ' — 바로매칭 목록에서 내려갑니다.' : ' — 바로매칭에 다시 노출됩니다.')); if (S.match && S.match.inited) S.match.run(); if (S.mypage) S.mypage.render(); }
+      return;
+    }
+    const vw = t.closest && t.closest('[data-job-view]');
+    if (vw) {
+      const id = vw.getAttribute('data-job-view'); const box = document.getElementById('jobApps_' + id);
+      if (box) { const show = box.hidden; box.hidden = !show; if (show) box.innerHTML = S.profile.jobApplicantsHtml(S.jobs.get(id)); vw.textContent = show ? '지원자 접기' : '지원자 보기'; }
+      return;
+    }
+    const dl = t.closest && t.closest('[data-job-del]');
+    if (dl) {
+      const id = dl.getAttribute('data-job-del'); const j = S.jobs.get(id); if (!j) return;
+      if (window.confirm ? window.confirm('「' + j.title + '」 공고를 삭제할까요?') : true) { S.jobs.remove(id); S.ui.toast('공고가 삭제되었습니다.'); if (S.match && S.match.inited) S.match.run(); if (S.mypage) S.mypage.render(); }
+      return;
+    }
+  });
+
 })();

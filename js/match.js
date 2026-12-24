@@ -83,7 +83,13 @@
     const payIn = Number(document.getElementById('mfPay').value) || 0;
     const me = S.auth.me();
     const isEmployerMode = match.mode === 'employer';
-    const items = isEmployerMode ? S.SAMPLE_SEEKERS : S.SAMPLE_JOBS;
+    /* 실시간 등록분: 구인회원이 등록한 구인 공고 / 구직회원이 등록한 이력·희망조건 */
+    let liveItems = [];
+    try {
+      if (isEmployerMode && S.resumes) liveItems = S.resumes.active().map(r => S.resumes.toMatchItem(r));
+      else if (!isEmployerMode && S.jobs) liveItems = S.jobs.active().map(j => S.jobs.toMatchItem(j));
+    } catch (e) { liveItems = []; }
+    const items = (isEmployerMode ? S.SAMPLE_SEEKERS : S.SAMPLE_JOBS).concat(liveItems);
     const out = [];
 
     items.forEach(it => {
@@ -148,7 +154,7 @@
     const sum = document.getElementById('matchSummary');
     const box = document.getElementById('matchResults');
     const pending = store.get(K.matches, []).filter(m => q.me && m.requesterId === q.me.id);
-    sum.innerHTML = '<span>총 <strong>' + list.length + '건</strong> 매칭</span><span class="sample-badge">샘플 데이터 — 실제 접수 연동 전</span>' +
+    sum.innerHTML = '<span>총 <strong>' + list.length + '건</strong> 매칭</span><span class="pill ok">실시간 등록 ' + list.filter(r => r.it && r.it.live).length + '건 포함</span><span class="sample-badge">샘플 데이터 — 실제 접수 연동 전</span>' +
       (match.mode === 'employer' ? '<span class="pill info">구인자 모드: 분야 35 + 신뢰점수 5점 반영</span>' : '<span class="pill info">구직자 모드: 분야 40점 반영</span>') +
       (q.me ? '<span class="pill ' + (q.me.role === 'employer' ? 'info' : 'ok') + '">' + esc(q.me.role === 'employer' ? '구인자' : '구직자') + ' · ' + esc(q.me.name) + '</span>' : '<span class="muted">로그인하면 매칭 요청·지원이 가능합니다</span>');
     if (q.me) { const ar = S.arrears(q.me.id); if (ar.total > 0) sum.innerHTML += '<span class="pill bad">내 미납: ' + S.won(ar.total) + ' — 추가 매칭 보류될 수 있음</span>'; }
@@ -158,16 +164,18 @@
       const cats = (it.cats || [it.cat]).map(id => S.catName(id)).join(' · ');
       const done = pending.find(m => m.itemId === it.id && m.requesterId === q.me && q.me.id);
       const trustBadge = isEmp ? '<span class="pill ' + (it.trust >= 90 ? 'ok' : it.trust >= 70 ? 'info' : it.trust >= 50 ? 'warn' : 'bad') + '">신뢰 ' + it.trust + '점 · ' + S.gradeOf(it.trust).label + '</span>' : '';
+      const liveBadge = it.live ? '<span class="pill ok">실시간 등록' + (isEmp ? ' · 구직회원 이력' : ' · 구인 공고') + '</span>' : '<span class="sample-badge">샘플 데이터</span>';
       return '<article class="match-card" data-item="' + it.id + '">' +
         '<div class="score-box ' + scoreCls(r.score) + '"><b>' + r.score + '</b><small>/100</small></div>' +
         '<div class="match-body">' +
           '<h4>' + esc(it.title) + '</h4>' +
-          '<div class="match-tags"><span class="sample-badge">샘플 데이터</span>' + (it.scope === '국외' ? '<span class="pill info">국외(해외) · ' + esc(it.country || '') + ' ' + esc(it.sigungu) + '</span>' : '<span class="pill">국내 · ' + esc(it.sido) + ' ' + esc(it.sigungu) + '</span>') + '<span class="tag tag-orange">' + esc(cats) + '</span><span class="pill">' + esc(S.workLabel ? S.workLabel(it.workType) : it.workType) + '</span><span class="pill">' + esc(it.payType) + ' ' + S.num(it.pay) + '원</span>' +
+          '<div class="match-tags">' + liveBadge + (it.scope === '국외' ? '<span class="pill info">국외(해외) · ' + esc(it.country || '') + ' ' + esc(it.sigungu) + '</span>' : '<span class="pill">국내 · ' + esc(it.sido) + ' ' + esc(it.sigungu) + '</span>') + '<span class="tag tag-orange">' + esc(cats) + '</span><span class="pill">' + esc(S.workLabel ? S.workLabel(it.workType) : it.workType) + '</span><span class="pill">' + esc(it.payType) + ' ' + S.num(it.pay) + '원</span>' +
+          (it.live && !isEmp ? '<span class="pill ' + (it.applicantCount ? 'warn' : '') + '">지원자 ' + it.applicantCount + '명</span>' : '') +
           (it.eduPassed ? '<span class="pill ok">교육 이수</span>' : '<span class="pill">교육 미이수</span>') + trustBadge + '</div>' +
           '<p class="match-detail">' + esc(it.detail) + '</p>' +
           '<div class="match-reasons">' + r.reasons.map(x => '<span class="reason ' + (x.ok ? 'ok' : 'no') + '">' + esc(x.t) + '</span>').join('') + '</div>' +
           '<div class="match-actions"><strong style="font-size:13.5px">매칭 점수 ' + r.score + '점 · ' + gradeWord(r.score) + '</strong>' +
-            (done ? '<button class="btn btn-sm btn-ghost" type="button" disabled>요청됨 ✓</button>' : '<button class="btn btn-sm btn-primary" type="button" data-req="' + it.id + '">' + (isEmp ? '매칭 제안 보내기' : '바로 지원하기') + '</button>') +
+            (done ? '<button class="btn btn-sm btn-ghost" type="button" disabled>요청됨 ✓</button>' : '<button class="btn btn-sm btn-primary" type="button" data-req="' + it.id + '">' + (it.live ? (isEmp ? '매칭 제안 보내기' : '지원(관심 표시)') : (isEmp ? '매칭 제안 보내기' : '바로 지원하기')) + '</button>') +
             '<a class="btn btn-sm btn-outline" href="#apply" data-opentab="' + (isEmp ? 'employer' : 'seeker') + '">신청서 작성</a>' +
           '</div>' +
         '</div></article>';
@@ -188,14 +196,16 @@
       const m = {
         id: S.uid('M-'), requesterId: me.id, requesterRole: me.role, requesterName: me.name,
         mode: match.mode, itemId: it.id, itemLabel: it.title, itemScore: res.score,
-        item: { catId, sido: it.sido, sigungu: it.sigungu, workType: it.workType, payType: it.payType, pay: it.pay, eduPassed: !!it.eduPassed, trust: it.trust || null },
+        targetUserId: it.live ? (it.userId || '') : '', targetName: it.live ? (isEmp ? (it.seekerName || '') : (it.employerName || '')) : '',
+        item: { catId, sido: it.sido, sigungu: it.sigungu, workType: it.workType, payType: it.payType, pay: it.pay, eduPassed: !!it.eduPassed, trust: it.trust || null, live: !!it.live },
         stage: '매칭 요청', paymentStatus: '미청구', wage: { payType: it.payType, pay: it.pay, days, baseWage },
         feeRole: me.role === 'employer' ? (isConst ? 'construction' : 'employer') : 'seeker',
-        contract: false, sample: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        contract: false, sample: !it.live, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         stageLog: [{ ts: new Date().toISOString(), stage: '매칭 요청' }]
       };
       const list = store.get(K.matches, []); list.unshift(m); store.set(K.matches, list);
-      S.ui.toast('매칭 요청이 저장되었습니다 — 마이페이지에서 단계별로 진행해 보세요.');
+      if (it.live) S.ui.toast(isEmp ? '매칭 제안이 저장되었습니다 — 상대 구직회원 연락처는 센터 중개 후 연결됩니다.' : '지원(관심 표시)이 완료되었습니다 — 구인회원 마이페이지에 지원자로 표시됩니다.');
+      else S.ui.toast('매칭 요청이 저장되었습니다 — 마이페이지에서 단계별로 진행해 보세요.');
       match.run(); renderMyList();
     };
     if (!S.ui.requireLogin(match.mode === 'employer' ? '매칭 제안 보내기' : '바로 지원하기', doRequest)) return;
@@ -219,7 +229,7 @@
     const evalDone = m.evaluation ? '<div class="form-hint">평가 기록: <strong>' + esc(m.evaluation.value) + '</strong> (' + S.fmtDateTime(m.evaluation.ts) + ')</div>' : '';
     const canCancel = m.paymentStatus && m.paymentStatus.indexOf('차감') === 0 && stage !== '투입 완료' && !m.cancelled;
     return '<div class="mini-item" data-match="' + m.id + '">' +
-      '<strong>' + esc(m.itemLabel) + ' <span class="sample-badge">샘플</span></strong>' +
+      '<strong>' + esc(m.itemLabel) + ' ' + (m.sample === false || (m.item && m.item.live) ? '<span class="pill ok">실시간</span>' : '<span class="sample-badge">샘플</span>') + '</strong>' +
       '<div class="row"><span class="pill">' + esc(m.requesterRole === 'employer' ? '구인자 요청' : '구직자 지원') + '</span><span class="pill info">점수 ' + m.itemScore + '</span><span class="pill ' + (m.paymentStatus.indexOf('차감') === 0 ? 'ok' : m.paymentStatus.indexOf('충전 필요') === 0 ? 'bad' : m.paymentStatus.indexOf('미납') === 0 ? 'warn' : '') + '">' + esc(m.paymentStatus || '미청구') + '</span></div>' +
       stageTrack(stage) +
       '<div class="stage-advance match-actions">' +
