@@ -681,3 +681,59 @@ em{font-style:normal}
 
 /* hidden 속성은 항상 숨김 (display:flex 등 클래스 규칙보다 우선) */
 [hidden]{display:none !important}
+
+/* ---------- 비주얼 개편 (2026-12-24): 실사 사진 히어로 · 현장 일자리 갤러리 ---------- */
+.hero{position:relative;overflow:hidden;background:#17243a;border-bottom:0;padding:58px 0 54px}
+.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(100deg,rgba(12,22,38,.96) 0%,rgba(15,28,47,.86) 42%,rgba(15,28,47,.56) 74%,rgba(15,28,47,.36) 100%),
+    linear-gradient(180deg,rgba(12,22,38,.35) 0%,rgba(12,22,38,0) 34%,rgba(12,22,38,.40) 100%)}
+.hero .hero-inner{position:relative;z-index:2}
+.hero h1{color:#fff;text-shadow:0 6px 26px rgba(0,0,0,.32)}
+.hero h1 em{color:#ffb24a}
+.hero-lead{color:#dbe5f0}
+.hero-lead strong{color:#ffd9a8}
+.hero-badges span{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.30);color:#fff;backdrop-filter:blur(8px)}
+.hero-badges span.hot{background:var(--orange);border-color:var(--orange);color:#fff}
+.hero-note{color:#b9c8da}
+.hero-note .license-slot{color:#ffc87a}
+.hero .btn-primary{background:linear-gradient(135deg,#f08a1e,#e8750a);box-shadow:0 10px 24px rgba(232,117,10,.42)}
+.hero .btn-primary:hover{background:linear-gradient(135deg,#ff9a2e,#d96c06)}
+.hero .btn-dark{background:rgba(255,255,255,.93);color:var(--navy)}
+.hero .btn-dark:hover{background:#fff}
+.hero .btn-ghost{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.45);backdrop-filter:blur(6px)}
+.hero .btn-ghost:hover{background:rgba(255,255,255,.22);border-color:#fff}
+.hero-card{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.7);backdrop-filter:blur(16px) saturate(140%);box-shadow:0 24px 54px rgba(0,0,0,.34)}
+
+.gallery-lead{margin:-6px 0 16px;font-size:14.5px;color:var(--ink-2);max-width:860px}
+.field-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+/* 갤러리 카드: 모두 같은 높이로 정렬 */
+.field-card{
+  display:flex;flex-direction:column;height:100%;border-radius:18px;overflow:hidden;color:var(--ink);
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.field-card:hover,.field-card:focus-visible{transform:translateY(-5px);border-color:var(--orange);box-shadow:0 20px 40px -16px rgba(232,117,10,.55)}
+.field-card-media{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#d8d3c8}
+.field-card-media img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.field-card:hover .field-card-media img,.field-card:focus-visible .field-card-media img{transform:scale(1.07)}
+.field-card-tag{
+  position:absolute;left:12px;top:12px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,rgba(232,117,10,.96),rgba(196,95,3,.94));box-shadow:0 4px 12px rgba(0,0,0,.22);letter-spacing:.01em}
+.field-card-body{display:flex;flex-direction:column;gap:5px;flex:1;padding:14px 15px 16px}
+.field-card-body h3{font-size:16px;letter-spacing:-.02em}
+.field-card-body p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.field-card-more{margin-top:auto;padding-top:6px;font-size:12.5px;font-weight:800;color:var(--orange-d)}
+.field-card-alt{
+  grid-column:1 / -1;justify-self:center;display:block;text-align:center;padding:8px 16px;border:1px dashed var(--line);border-radius:10px;background:#fff;
+  font-size:12.5px;font-weight:700;color:var(--navy)}
+.field-card-alt:hover{border-color:var(--orange);color:var(--orange-d);background:var(--orange-l)}
+@media (max-width:1080px){.field-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  .hero{padding:36px 0 32px}
+  .hero::before{background:linear-gradient(180deg,rgba(12,22,38,.94) 0%,rgba(15,28,47,.84) 55%,rgba(15,28,47,.68) 100%)}
+  .hero-card{background:rgba(255,255,255,.95)}
+  .field-gallery{grid-template-columns:minmax(0,1fr)}
+  .gallery-lead{font-size:13.5px}
+}

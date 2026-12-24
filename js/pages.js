@@ -11,7 +11,7 @@
     render() {
       const box = $('#homeCatGrid');
       if (box) box.innerHTML = S.CATEGORIES.map(c => '<a class="cat-card" href="#match" data-quick-cat="' + c.id + '"><span class="cat-no">분야 ' + c.id + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.chips.join(' · ')) + '</p><div class="cat-fee">반일 ' + esc(c.half) + ' · 종일 ' + esc(c.full) + '</div></a>').join('');
-      $$('#homeCatGrid [data-quick-cat]').forEach(a => a.addEventListener('click', () => { S.match.preset = { cat: Number(a.getAttribute('data-quick-cat')), sido: '전체' }; }));
+      $$('#homeCatGrid [data-quick-cat], #homeGallery [data-quick-cat]').forEach(a => a.addEventListener('click', () => { S.match.preset = { cat: Number(a.getAttribute('data-quick-cat')), sido: '전체' }; }));
       const qm = $('#homeQuickMatch');
       if (qm) {
         qm.innerHTML = '<form class="qm-form" id="qmForm">' +
