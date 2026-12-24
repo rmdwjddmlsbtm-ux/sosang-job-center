@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://job.dangttuk.kr/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://job.dangttuk.kr/images/photos/hero_jobs.jpg</image:loc>
+      <image:title>소상공인일자리지원센터 — 식당 주방에서 함께 일하는 사장님과 직원들</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://job.dangttuk.kr/images/photos/field_kitchen.jpg</image:loc>
+      <image:title>주방·조리 일자리</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://job.dangttuk.kr/images/photos/field_clean.jpg</image:loc>
+      <image:title>청소·가사 일자리</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://job.dangttuk.kr/images/photos/field_care.jpg</image:loc>
+      <image:title>동행·돌봄 일자리</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://job.dangttuk.kr/images/photos/field_event_farm.jpg</image:loc>
+      <image:title>행사·농사일 일자리</image:title>
+    </image:image>
+  </url>
+</urlset>

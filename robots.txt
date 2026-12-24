@@ -1,0 +1,6 @@
+# 소상공인일자리지원센터 공식 홈페이지 robots.txt (2026-12-24)
+User-agent: *
+Allow: /
+
+# 검색엔진 사이트맵
+Sitemap: https://job.dangttuk.kr/sitemap.xml
