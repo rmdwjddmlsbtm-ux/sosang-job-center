@@ -29,7 +29,7 @@
   function render() {
     const box = $('#adminContent'); if (!box) return;
     $$('#adminTabs .admin-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-atab') === admin.tab));
-    const fn = { dash: tabDash, members: tabMembers, scores: tabScores, matches: tabMatches, edu: tabEdu, pay: tabPay, dues: tabDues, branch: tabBranch, notices: tabNotices, inquiries: tabInquiries, wage: tabWage, site: tabSite, broadcast: tabBroadcast, resources: tabResources, banners: tabBanners, donations: tabDonations }[admin.tab] || tabDash;
+    const fn = { dash: tabDash, members: tabMembers, scores: tabScores, matches: tabMatches, edu: tabEdu, pay: tabPay, dues: tabDues, branch: tabBranch, notices: tabNotices, inquiries: tabInquiries, wage: tabWage, site: tabSite, broadcast: tabBroadcast, lectures: tabLectures, resources: tabResources, banners: tabBanners, donations: tabDonations }[admin.tab] || tabDash;
     box.innerHTML = fn();
     bind();
     if (S.refreshWageUI && admin.tab === 'wage') { /* no-op */ }
@@ -430,6 +430,48 @@
       '<div class="field"><label class="checkline"><input type="checkbox" id="bcOn" checked> 노출 ON</label><input type="hidden" id="bcEditId"><button class="btn btn-primary" type="button" id="bcSave" style="margin-top:6px">편성 저장</button></div></div></div></div>';
   }
 
+  /* ---------- 강의·영상 관리 (차시별 강의 LMS) ---------- */
+  function lectureSort(list) {
+    const order = S.EDU_MODULES.map(m => m.id);
+    return list.slice().sort((a, b) => (order.indexOf(a.course) - order.indexOf(b.course)) || ((a.order || 0) - (b.order || 0)));
+  }
+  function normalizeLectureOrder(list) {
+    S.EDU_MODULES.forEach(m => {
+      const ls = list.filter(l => l.course === m.id).sort((a, b) => (a.order || 0) - (b.order || 0));
+      ls.forEach((l, i) => { l.order = i + 1; });
+    });
+    return list;
+  }
+  function tabLectures() {
+    const list = lectureSort(S.edu.lectures());
+    const mods = S.EDU_MODULES;
+    const rows = list.map((l, i) => '<tr><td>' + (i + 1) + '</td>' +
+      '<td>' + esc((mods.find(m => m.id === l.course) || {}).short || l.course) + '</td>' +
+      '<td>' + (l.order || '') + '차시</td>' +
+      '<td><strong>' + esc(l.title) + '</strong><br><span class="muted">강사 ' + esc(l.instructor || '-') + ' · 재생 ' + esc(l.duration || '-') + ' · ' + (l.url ? '유튜브 링크 ✓' : '교재 슬라이드 대체') + '</span></td>' +
+      '<td><span class="muted">' + esc(l.summary || '') + '</span></td>' +
+      '<td style="white-space:nowrap"><button class="btn btn-sm btn-ghost" type="button" data-lec-up="' + l.id + '" aria-label="위로">↑</button>' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-lec-down="' + l.id + '" aria-label="아래로">↓</button>' +
+      '<button class="btn btn-sm ' + (l.on !== false ? 'btn-primary' : 'btn-ghost') + '" type="button" data-lec-toggle="' + l.id + '" title="시어터·외부 송출 편성에 포함">' + (l.on !== false ? '송출 ON' : '송출 OFF') + '</button> ' +
+      '<button class="btn btn-sm btn-outline" type="button" data-lec-edit="' + l.id + '">수정</button> ' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-lec-del="' + l.id + '">삭제</button></td></tr>').join('');
+    return '<div class="admin-panel"><h3>🎓 강의·영상 관리 (' + list.length + '차시) <span class="tag tag-orange">교육센터 차시 강의 · 시어터/송출에 반영</span></h3>' +
+      '<p class="sec-note">차시별 강의 제목·과정 구분·강사명·차시 번호·유튜브 링크·재생 시간·요약·교재 링크를 추가·수정·삭제하고 ↑↓로 순서를 바꿀 수 있습니다. 유튜브 링크가 없는 차시는 기본 안내 슬라이드와 음성 안내로 대체하며, 링크를 넣으면 교육센터 플레이어와 큰 화면 시어터·외부 모니터 송출 편성에 자동으로 올라갑니다.</p>' +
+      '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>#</th><th>과정</th><th>차시</th><th>강의 제목·강사·재생시간</th><th>요약</th><th>처리</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6"><span class="muted">등록된 차시 강의가 없습니다.</span></td></tr>') + '</tbody></table></div></div>' +
+      '<div class="panel" style="margin-top:14px"><h4 style="font-size:15px;margin-bottom:8px" id="lecFormTitle">새 차시 강의 추가</h4><div class="admin-form-grid">' +
+      '<div class="field"><label for="lecCourse">과정 구분 (STEP 1 모듈)</label><select id="lecCourse">' + mods.map(m => '<option value="' + m.id + '">모듈 ' + m.order + '. ' + esc(m.short) + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="lecOrder">차시 번호</label><input id="lecOrder" type="number" min="1" value="1"></div>' +
+      '<div class="field"><label for="lecDuration">재생 시간</label><input id="lecDuration" placeholder="예: 12분"></div>' +
+      '<div class="field" style="grid-column:span 2"><label for="lecTitle">강의 제목</label><input id="lecTitle" placeholder="예: 위생·식품안전 — 손 씻기"></div>' +
+      '<div class="field"><label for="lecInstructor">강사명</label><input id="lecInstructor" value="소상공인일자리지원센터"></div>' +
+      '<div class="field" style="grid-column:span 2"><label for="lecUrl">유튜브 링크 (비우면 교재 슬라이드·음성 대체)</label><input id="lecUrl" placeholder="https://youtu.be/..."></div>' +
+      '<div class="field"><label class="checkline"><input type="checkbox" id="lecOn" checked> 시어터·송출 편성에 포함</label></div>' +
+      '<div class="field" style="grid-column:1/-1"><label for="lecSummary">강의 요약</label><input id="lecSummary" placeholder="이 차시에서 배우는 내용을 한 줄로"></div>' +
+      '<div class="field" style="grid-column:span 2"><label for="lecMaterial">교재 메모 (열람용)</label><input id="lecMaterial" placeholder="예: 손 씻기 30초 · 도마·칼 구분"></div>' +
+      '<div class="field"><label for="lecMaterialUrl">교재 링크 (선택)</label><input id="lecMaterialUrl" placeholder="https://..."></div>' +
+      '<div class="field" style="grid-column:1/-1"><input type="hidden" id="lecEditId"><button class="btn btn-primary" type="button" id="lecSave">강의 저장</button> <button class="btn btn-outline" type="button" id="lecReset">새 강의로 초기화</button></div></div></div>';
+  }
+
   /* ---------- 자료실 관리 ---------- */
   function tabResources() {
     const list = store.get('sgj_resources', null) || (S.resources ? S.resources.list() : []);
@@ -633,6 +675,23 @@
       const list = S.edu.broadcastList(); let x = id ? S.byId(list, id) : null; const isNew = !x; if (!x) x = { id: S.uid('T-') };
       x.title = title; x.kind = $('#bcKind').value; x.url = $('#bcUrl').value.trim(); x.moduleId = $('#bcModule').value; x.note = $('#bcNote').value.trim(); x.on = $('#bcOn').checked;
       if (isNew) list.push(x); store.set('sgj_broadcast', list); $('#bcEditId').value = ''; $('#bcTitle').value = ''; $('#bcUrl').value = ''; $('#bcNote').value = ''; S.edu.renderTheater(); S.ui.toast('방송 편성이 저장되어 교육센터에 반영되었습니다.'); render(); return;
+    }
+    // 차시별 강의 관리
+    v = act('data-lec-toggle'); if (v) { const list = S.edu.lectures(); const x = S.byId(list, v); if (x) { x.on = x.on === false; S.edu.saveLectures(list); if (S.edu.renderLectures) S.edu.renderLectures(); S.ui.toast('차시 강의 송출 설정을 저장했습니다.'); render(); } return; }
+    v = act('data-lec-del'); if (v) { const list = S.edu.lectures().filter(x => x.id !== v); S.edu.saveLectures(normalizeLectureOrder(list)); if (S.edu.renderLectures) { S.edu.renderLectures(); } if (S.edu.renderModules) S.edu.renderModules(); render(); S.ui.toast('차시 강의를 삭제했습니다.'); return; }
+    v = act('data-lec-edit'); if (v) { const x = S.byId(S.edu.lectures(), v); if (x) { $('#lecFormTitle').textContent = '차시 강의 수정 — ' + x.id; $('#lecEditId').value = x.id; $('#lecCourse').value = x.course; $('#lecOrder').value = x.order || 1; $('#lecTitle').value = x.title; $('#lecInstructor').value = x.instructor || ''; $('#lecDuration').value = x.duration || ''; $('#lecUrl').value = x.url || ''; $('#lecSummary').value = x.summary || ''; $('#lecMaterial').value = x.material || ''; $('#lecMaterialUrl').value = x.materialUrl || ''; $('#lecOn').checked = x.on !== false; if ($('#lecTitle').scrollIntoView) $('#lecTitle').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#lecTitle').focus(); } return; }
+    v = act('data-lec-up'); if (v) { const list = S.edu.lectures(); const x = S.byId(list, v); if (x) { const sib = list.filter(l => l.course === x.course).sort((a, b) => (a.order || 0) - (b.order || 0)); const i = sib.indexOf(x); if (i > 0) { const t = x.order; x.order = sib[i - 1].order; sib[i - 1].order = t; S.edu.saveLectures(normalizeLectureOrder(list)); if (S.edu.renderLectures) S.edu.renderLectures(); render(); } } return; }
+    v = act('data-lec-down'); if (v) { const list = S.edu.lectures(); const x = S.byId(list, v); if (x) { const sib = list.filter(l => l.course === x.course).sort((a, b) => (a.order || 0) - (b.order || 0)); const i = sib.indexOf(x); if (i >= 0 && i < sib.length - 1) { const t = x.order; x.order = sib[i + 1].order; sib[i + 1].order = t; S.edu.saveLectures(normalizeLectureOrder(list)); if (S.edu.renderLectures) S.edu.renderLectures(); render(); } } return; }
+    if (t.closest('#lecReset')) { $('#lecFormTitle').textContent = '새 차시 강의 추가'; $('#lecEditId').value = ''; $('#lecTitle').value = ''; $('#lecUrl').value = ''; $('#lecSummary').value = ''; $('#lecMaterial').value = ''; $('#lecMaterialUrl').value = ''; $('#lecDuration').value = ''; $('#lecOrder').value = 1; $('#lecOn').checked = true; return; }
+    if (t.closest('#lecSave')) {
+      const id = $('#lecEditId').value; const title = $('#lecTitle').value.trim(); if (!title) { S.ui.toast('강의 제목을 입력해 주세요.'); return; }
+      const list = S.edu.lectures(); let x = id ? S.byId(list, id) : null; const isNew = !x; if (!x) x = { id: S.uid('LEC-') };
+      x.course = $('#lecCourse').value; x.order = Number($('#lecOrder').value) || 1; x.title = title; x.instructor = $('#lecInstructor').value.trim(); x.duration = $('#lecDuration').value.trim(); x.url = $('#lecUrl').value.trim(); x.summary = $('#lecSummary').value.trim(); x.material = $('#lecMaterial').value.trim(); x.materialUrl = $('#lecMaterialUrl').value.trim(); x.on = $('#lecOn').checked;
+      if (isNew) list.push(x); S.edu.saveLectures(normalizeLectureOrder(list));
+      if (S.edu.current === x.course && S.edu.renderModules) S.edu.renderModules();
+      if (S.edu.renderLectures) S.edu.renderLectures();
+      if (S.edu.renderTheater) S.edu.renderTheater();
+      S.ui.toast('강의가 저장되어 교육센터와 시어터 편성에 반영되었습니다.'); render(); return;
     }
     // 자료실
     if (t.closest('#resNew')) { $('#resFormTitle').textContent = '새 자료 등록'; $('#resEditId').value = ''; $('#resTitle').value = ''; $('#resSummary').value = ''; $('#resBody').value = ''; return; }

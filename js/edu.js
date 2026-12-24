@@ -10,6 +10,24 @@
   const EDU_VIDEOS = {};
   edu.setVideo = function (moduleId, url) { EDU_VIDEOS[moduleId] = url; };
 
+  /* ── 차시별 강의(LMS) — 관리자 「강의·영상 관리」에서 추가·수정·삭제·순서 정렬 ── */
+  const LKEY = 'sgj_lectures';
+  function defaultLectures() {
+    return [
+      { id: 'L01', course: 'm1', order: 1, title: '오리엔테이션 — 센터 소개와 STEP 1 안내', instructor: '소상공인일자리지원센터', duration: '6분', url: 'https://youtu.be/TEE_fIdrNTk', summary: '센터 이용 안내와 STEP 1 사전교육 흐름을 먼저 살펴봅니다.', material: 'STEP 1은 4코스·무료이며 모듈별 퀴즈 80점 이상이면 이수 확인증이 발급됩니다.', materialUrl: '', on: true },
+      { id: 'L02', course: 'm1', order: 2, title: '기초 직무·친절 CS — 인사·시간 약속·민원 대응', instructor: '소상공인일자리지원센터', duration: '18분', url: '', summary: '현장 도착 전 3가지 약속, 첫인사와 말투, 민원 대응 4단계를 배웁니다.', material: '교재 메모: ① 10분 먼저 도착 ② 존댓말·호칭 확인 ③ 듣기→공감→확인→보고', materialUrl: '', on: true },
+      { id: 'L03', course: 'm2', order: 1, title: '위생·식품안전 — 손 씻기·교차오염 방지', instructor: '소상공인일자리지원센터', duration: '15분', url: '', summary: '손 씻기 30초, 도마·칼 구분, 냉장 5℃ 이하 보관을 배웁니다.', material: '교재 메모: 생식품과 조리 완료 음식의 도마·칼·용기를 구분합니다.', materialUrl: '', on: true },
+      { id: 'L04', course: 'm2', order: 2, title: '위생·식품안전 — 복장·건강 상태·알레르기 안내', instructor: '소상공인일자리지원센터', duration: '12분', url: '', summary: '앞치마·위생모·장갑 착용, 설사·발열 시 보고, 알레르기 확인을 배웁니다.', material: '교재 메모: 설사·구토·발열이 있으면 조리 전 담당자에게 반드시 알립니다.', materialUrl: '', on: true },
+      { id: 'L05', course: 'm3', order: 1, title: '현장 안전 — 미끄럼·낙상 예방과 화학세제 안전', instructor: '소상공인일자리지원센터', duration: '15분', url: '', summary: '주변 확인, 사다리 안전, 락스와 산성 세제 혼합 금지를 배웁니다.', material: '교재 메모: 락스와 산성 세제를 섞으면 유독가스가 나므로 절대 섞지 않습니다.', materialUrl: '', on: true },
+      { id: 'L06', course: 'm3', order: 2, title: '현장 안전 — 무거운 물건 들기와 응급대처', instructor: '소상공인일자리지원센터', duration: '12분', url: '', summary: '무릎을 굽혀 들어 올리기, 119 신고와 담당자 보고를 배웁니다.', material: '교재 메모: 응급상황 — 먼저 119, 이어서 담당자와 센터(010-8431-5550)에 알립니다.', materialUrl: '', on: true },
+      { id: 'L07', course: 'm4', order: 1, title: '돌봄 에티켓 — 존중과 경계, 개인정보 보호', instructor: '소상공인일자리지원센터', duration: '14분', url: '', summary: '고객·어르신과의 존중과 경계, 개인정보·사진 촬영 주의를 배웁니다.', material: '교재 메모: 고객 정보·사진은 허락 없이 공유하지 않습니다.', materialUrl: '', on: true },
+      { id: 'L08', course: 'm4', order: 2, title: '돌봄 에티켓 — 비밀 유지와 상황 보고', instructor: '소상공인일자리지원센터', duration: '10분', url: '', summary: '현장에서 알게 된 사실의 비밀 유지와 이상 상황 보고를 배웁니다.', material: '교재 메모: 위험·이상 상황은 지체 없이 담당자와 센터에 보고합니다.', materialUrl: '', on: true }
+    ];
+  }
+  function lectures() { let l = store.get(LKEY, null); if (!Array.isArray(l) || !l.length) { l = defaultLectures(); store.set(LKEY, l); } return l; }
+  function saveLectures(l) { store.set(LKEY, l); }
+  edu.lectures = lectures; edu.saveLectures = saveLectures; edu.defaultLectures = defaultLectures;
+
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   function me() { return S.auth.me(); }
@@ -18,6 +36,15 @@
   function saveProgress(p) { store.set(pKey(), p); }
   function passedCount(p) { return S.EDU_MODULES.filter(m => p[m.id] && p[m.id].passed).length; }
   function allPassed(p) { return passedCount(p) === S.EDU_MODULES.length; }
+  function lecFor(mid) { return lectures().filter(l => l.course === mid).sort((a, b) => (a.order || 0) - (b.order || 0)); }
+  function modulePct(m, p) {
+    const ls = lecFor(m.id); const st = p[m.id] || {}; const active = st.slide != null || st.viewedAll || (st.lec && Object.keys(st.lec).length);
+    if (st.passed) return 100;
+    if (!active) return 0;
+    if (ls.length) return Math.round(ls.filter(l => (st.lec || {})[l.id]).length / ls.length * 100);
+    return st.viewedAll ? 100 : Math.round(Math.min(m.slides.length, (st.slide || 0) + 1) / m.slides.length * 100);
+  }
+  function allPct(p) { return Math.round(S.EDU_MODULES.reduce((s, m) => s + modulePct(m, p), 0) / S.EDU_MODULES.length); }
 
   function embedUrl(url) {
     if (!url) return '';
@@ -37,12 +64,12 @@
   };
 
   edu.renderOverview = function () {
-    const p = progress(); const n = passedCount(p);
+    const p = progress(); const n = passedCount(p); const pct = allPct(p);
     const box = $('#eduProgressOverview'); if (!box) return;
     const u = me();
     box.innerHTML = '<strong>' + (u ? esc(u.name) + '님의 STEP 1 진도' : 'STEP 1 진도 (로그인 전 — 브라우저 임시 저장)') + '</strong>' +
-      '<span class="bar"><i style="width:' + Math.round(n / S.EDU_MODULES.length * 100) + '%"></i></span>' +
-      '<span>' + n + ' / ' + S.EDU_MODULES.length + ' 코스 합격' + (allPassed(p) ? ' · 이수 확인증 발급 가능 🎉' : '') + '</span>' +
+      '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span>전체 진도율 <b>' + pct + '%</b> · ' + n + ' / ' + S.EDU_MODULES.length + ' 코스 합격' + (allPassed(p) ? ' · 이수 확인증 발급 가능 🎉' : '') + '</span>' +
       (n > 0 && !u ? '<button class="btn btn-sm btn-outline" type="button" data-edu-login>로그인하고 이어하기</button>' : '');
     const lb = box.querySelector('[data-edu-login]');
     if (lb) lb.addEventListener('click', () => S.ui.openAuth('교육 진도를 회원 기록에 저장하고 이수 확인증을 발급받으세요.', () => edu.onEnter()));
@@ -51,11 +78,11 @@
   edu.renderModules = function () {
     const p = progress(); const box = $('#eduModuleGrid'); if (!box) return;
     box.innerHTML = S.EDU_MODULES.map(m => {
-      const st = p[m.id] || {};
-      const status = st.passed ? '<span class="pill ok">합격 ' + st.score + '점</span>' : (st.slide ? '<span class="pill warn">학습 중 (' + Math.min((st.slide || 0) + 1, m.slides.length) + '/' + m.slides.length + ')</span>' : '<span class="pill">미시작</span>');
+      const st = p[m.id] || {}; const ls = lecFor(m.id); const doneN = ls.filter(l => (st.lec || {})[l.id]).length; const pct = modulePct(m, p);
+      const status = st.passed ? '<span class="pill ok">합격 ' + st.score + '점</span>' : (pct > 0 ? '<span class="pill warn">학습 중 ' + pct + '%</span>' : '<span class="pill">미시작</span>');
       return '<button type="button" class="module-card' + (edu.current === m.id ? ' active' : '') + '" data-module="' + m.id + '">' +
         '<span class="m-no">STEP 1 · 모듈 ' + m.order + ' · 무료</span><h3>' + esc(m.title) + '</h3><p>' + esc(m.target) + '</p>' +
-        '<div class="m-status">' + status + '<span class="pill">' + m.slides.length + '장 · 퀴즈 ' + m.quiz.length + '문항</span></div></button>';
+        '<div class="m-status">' + status + '<span class="pill">' + (ls.length ? '강의 ' + doneN + '/' + ls.length + '차시 · ' : '') + m.slides.length + '장 · 퀴즈 ' + m.quiz.length + '문항</span></div></button>';
     }).join('');
     $$('#eduModuleGrid [data-module]').forEach(b => b.addEventListener('click', () => edu.openModule(b.getAttribute('data-module'))));
   };
@@ -64,16 +91,93 @@
     const m = S.EDU_MODULES.find(x => x.id === id); if (!m) return;
     edu.current = id; edu.showQuiz = false;
     const p = progress(); const st = p[id] || {};
-    edu.slide = keep ? Math.min(st.slide || 0, m.slides.length - 1) : Math.min(st.slide || 0, m.slides.length - 1);
+    edu.slide = Math.min(st.slide || 0, m.slides.length - 1);
+    edu.lec = pickResume(id);
     edu.renderModules();
     const panel = $('#eduStudyPanel'); if (!panel) return;
-    const vid = EDU_VIDEOS[id];
     panel.innerHTML = '<div class="study-panel"><div class="study-head"><div><span class="eyebrow">STEP 1 · 모듈 ' + m.order + '</span><h3>' + esc(m.title) + '</h3><p class="form-hint">대상: ' + esc(m.target) + ' — ' + esc(m.summary) + '</p></div><button class="btn btn-sm btn-ghost" type="button" id="eduCloseStudy">닫기</button></div>' +
-      '<div class="video-slot" id="eduVideo">' + (vid ? '<iframe src="' + esc(embedUrl(vid)) + '" title="' + esc(m.title) + ' 교육 영상" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' : '🎬 <strong>교육 영상 자리</strong> — 원장님 유튜브 교육 영상 링크를 연결하면 여기에 재생됩니다. (현재는 슬라이드 카드로 학습)') + '</div>' +
+      '<div id="eduLectures"></div>' +
       '<div id="eduSlideArea"></div></div>';
-    panel.querySelector('#eduCloseStudy').addEventListener('click', () => { edu.current = null; panel.innerHTML = ''; edu.renderModules(); });
+    panel.querySelector('#eduCloseStudy').addEventListener('click', () => { edu.current = null; edu.lec = null; panel.innerHTML = ''; edu.renderModules(); });
+    edu.renderLectures();
     renderSlide();
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  /* ---------- 차시별 강의 플레이어 · 진도율 · 이어보기 ---------- */
+  function pickResume(mid) {
+    const ls = lecFor(mid); if (!ls.length) return null;
+    const st = progress()[mid] || {}; const done = st.lec || {};
+    if (st.lastLec && ls.some(l => l.id === st.lastLec) && !done[st.lastLec]) return st.lastLec;
+    const next = ls.find(l => !done[l.id]); if (next) return next.id;
+    return st.lastLec && ls.some(l => l.id === st.lastLec) ? st.lastLec : ls[0].id;
+  }
+
+  function lecEmbed(url) {
+    if (!url) return '';
+    const m = String(url).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([\w-]{6,})/);
+    return m ? 'https://www.youtube.com/embed/' + m[1] : url;
+  }
+
+  function speakLecture(l) {
+    if (typeof window === 'undefined' || !window.speechSynthesis) { S.ui.toast('이 브라우저에서는 음성 읽기를 지원하지 않습니다.'); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(l.title + '. ' + (l.summary || '') + ' ' + (l.material || ''));
+      u.lang = 'ko-KR'; u.rate = 0.95; window.speechSynthesis.speak(u);
+      S.ui.toast('🔊 강의 요약을 음성으로 읽어 드립니다.');
+    } catch (e) { S.ui.toast('음성 읽기를 시작하지 못했습니다.'); }
+  }
+
+  function lecturePlayerHtml(l, ls, done) {
+    const idx = ls.findIndex(x => x.id === l.id); const hasVid = !!l.url;
+    const media = hasVid
+      ? '<div class="video-slot"><iframe src="' + esc(lecEmbed(l.url)) + '" title="' + esc(l.title) + ' 강의 영상" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
+      : '<div class="video-slot video-fallback"><div class="vf-kicker">기본 안내 슬라이드 · 음성 대체</div><strong>' + esc(l.title) + '</strong><p>' + esc(l.summary || '강의 요약이 준비 중입니다.') + '</p><button class="btn btn-sm btn-outline" type="button" id="lecSpeak">🔊 요약을 음성으로 듣기</button></div>';
+    const mat = (l.material || l.materialUrl) ? '<details class="lec-material"><summary>📘 강의자료 · 교재 메모 열람</summary>' + (l.material ? '<p>' + esc(l.material) + '</p>' : '') + (l.materialUrl ? '<p><a class="btn btn-sm btn-outline" href="' + esc(l.materialUrl) + '" target="_blank" rel="noopener">교재 링크 열기 ↗</a></p>' : '') + '</details>' : '';
+    return '<div class="lec-player">' +
+      '<div class="lec-player-head"><div><span class="tag tag-orange">' + (l.order || (idx + 1)) + '차시 · ' + (hasVid ? '유튜브 영상' : '교재 슬라이드') + '</span><h4>' + esc(l.title) + '</h4>' +
+      '<p class="form-hint">강사 ' + esc(l.instructor || '소상공인일자리지원센터 교육팀') + ' · 재생 ' + esc(l.duration || '—') + '</p></div>' +
+      (done[l.id] ? '<span class="pill ok">✓ 이수 완료</span>' : '<span class="pill">학습 전</span>') + '</div>' +
+      media + (l.summary ? '<p class="lec-summary">' + esc(l.summary) + '</p>' : '') + mat +
+      '<div class="match-actions"><button class="btn ' + (done[l.id] ? 'btn-outline' : 'btn-primary') + '" type="button" id="lecComplete">' + (done[l.id] ? '✓ 완료됨 (다시 보기)' : '✓ 이 차시 완료') + '</button>' +
+      (idx < ls.length - 1 ? '<button class="btn btn-dark" type="button" id="lecNext">다음 강의 →</button>' : '<span class="form-hint" style="display:inline">마지막 차시입니다 — 아래 퀴즈 80점 이상이면 모듈 합격!</span>') +
+      '<span class="form-hint" style="display:inline">진도는 이 브라우저(localStorage)에 자동 저장됩니다.</span></div></div>';
+  }
+
+  edu.renderLectures = function () {
+    const box = $('#eduLectures'); if (!box || !edu.current) return;
+    const m = S.EDU_MODULES.find(x => x.id === edu.current); const ls = lecFor(m.id);
+    const p = progress(); const st = p[m.id] || {}; const done = st.lec || {}; const pct = modulePct(m, p);
+    if (!ls.length) { box.innerHTML = '<p class="form-hint">등록된 차시 강의가 없습니다 — 아래 슬라이드 카드로 학습합니다.</p>'; return; }
+    if (!edu.lec || !ls.some(l => l.id === edu.lec)) edu.lec = pickResume(m.id);
+    const cur = ls.find(l => l.id === edu.lec) || ls[0];
+    box.innerHTML = '<div class="lec-wrap">' +
+      '<div class="lec-head"><div><strong>🎬 차시별 강의</strong> <span class="muted">(' + ls.filter(l => done[l.id]).length + ' / ' + ls.length + ' 차시 완료)</span></div>' +
+      '<div class="lec-pct"><b>진도율 ' + pct + '%</b><span class="lec-bar"><i style="width:' + pct + '%"></i></span></div></div>' +
+      '<div class="lec-list">' + ls.map(l => '<button type="button" class="lec-item' + (l.id === cur.id ? ' active' : '') + (done[l.id] ? ' done' : '') + '" data-lec="' + l.id + '"><span class="lec-no">' + (done[l.id] ? '✓' : (l.order || 0)) + '</span><span class="lec-name">' + esc(l.title) + '</span><span class="lec-meta">' + esc(l.duration || '') + '</span></button>').join('') + '</div>' +
+      lecturePlayerHtml(cur, ls, done) + '</div>';
+    $$('#eduLectures [data-lec]').forEach(b => b.addEventListener('click', () => edu.openLecture(b.getAttribute('data-lec'))));
+    const cb = $('#lecComplete'); if (cb) cb.addEventListener('click', () => edu.completeLecture(cur.id));
+    const nb = $('#lecNext'); if (nb) nb.addEventListener('click', () => { const i = ls.findIndex(l => l.id === cur.id); if (i >= 0 && i < ls.length - 1) edu.openLecture(ls[i + 1].id); });
+    const sb = $('#lecSpeak'); if (sb) sb.addEventListener('click', () => speakLecture(cur));
+  };
+
+  edu.openLecture = function (id) {
+    const mid = edu.current; if (!mid) return;
+    edu.lec = id;
+    const p = progress(); p[mid] = Object.assign({}, p[mid] || {}, { lastLec: id }); saveProgress(p);
+    edu.renderLectures();
+    const el = document.querySelector('#eduLectures .lec-player'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  edu.completeLecture = function (id) {
+    const mid = edu.current; if (!mid) return;
+    const p = progress(); const st = p[mid] || {}; const lec = Object.assign({}, st.lec || {}); lec[id] = true;
+    p[mid] = Object.assign({}, st, { lec, lastLec: id, viewedAll: true }); saveProgress(p);
+    const m = S.EDU_MODULES.find(x => x.id === mid); const ls = lecFor(mid);
+    S.ui.toast('차시 완료 ✓ — ' + ls.filter(l => lec[l.id]).length + '/' + ls.length + ' 차시 · 진도율 ' + modulePct(m, p) + '%');
+    edu.renderLectures(); edu.renderOverview(); edu.renderModules(); edu.renderCertPanel();
   };
 
   function saveSlide() {
@@ -180,14 +284,14 @@
   edu.certHtml = function (cert) {
     return '<div class="certificate" id="certDoc">' +
       '<div class="cert-org">소상공인일자리지원센터</div>' +
-      '<h2>사전 직무교육 이수 확인증</h2>' +
-      '<div class="cert-sub">CERTIFICATE OF PRE-JOB TRAINING · STEP 1</div>' +
+      '<h2>STEP 1 사전 직무교육 수료증 · 이수 확인증</h2>' +
+      '<div class="cert-sub">CERTIFICATE OF COMPLETION · PRE-JOB TRAINING · STEP 1</div>' +
       '<dl class="cert-grid"><dt>성명</dt><dd>' + esc(cert.name) + '</dd><dt>분야</dt><dd>' + esc(cert.fieldName) + '</dd>' +
       '<dt>이수일</dt><dd>' + esc(cert.date) + '</dd><dt>발급번호</dt><dd>' + esc(cert.certNo) + '</dd></dl>' +
       '<p class="cert-line">위 사람은 <strong>소상공인일자리지원센터 온라인 직무·안전 교육센터</strong>의 STEP 1 사전 직무교육 4개 과정을<br>모두 이수(각 80점 이상)하였음을 확인합니다.</p>' +
       '<table class="cert-mods"><thead><tr><th>모듈</th><th>과정명</th><th>점수</th></tr></thead><tbody>' + (cert.scores || []).map((s, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(s.title) + '</td><td>' + esc(s.score) + '점</td></tr>').join('') + '</tbody></table>' +
       '<div class="cert-foot"><div><div class="cert-issuer">소상공인일자리지원센터</div><div class="cert-no">사업자등록번호 562-92-02097 · 대표 김영일 · 경북 구미시 여헌로 32-5 1층(인의동)</div></div><div class="cert-no">' + esc(cert.date) + '</div></div>' +
-      '<div class="cert-disc">※ 본 확인증은 소상공인일자리지원센터가 자체 실시한 사전 직무교육의 이수 사실을 확인하는 문서이며, 국가공인 자격증·법정 자격을 대체하지 않습니다. 산업안전보건법상 법정 의무교육, 식품위생법상 건강진단결과서(보건증) 등의 법령상 의무교육·증명을 대체하지 않습니다.</div>' +
+      '<div class="cert-disc">※ 본 확인증은 소상공인일자리지원센터가 자체 실시한 사전 직무교육의 이수 사실을 확인하는 문서이며, 국가공인 자격증·법정 자격을 대체하지 않습니다. 산업안전보건법상 법정 의무교육, 식품위생법상 건강진단결과서(보건증) 등의 법령상 의무교육·증명을 대체하지 않습니다. · 이 페이지는 정적 웹 미리보기로, 발급 기록은 현재 브라우저(localStorage)에만 저장됩니다.</div>' +
       '</div>';
   };
 
@@ -269,6 +373,7 @@
     const live = liveCfg(); const out = [];
     if (live.url || live.status === 'ON AIR') out.push({ id: '__LIVE__', kind: 'live', title: (live.status === 'ON AIR' ? '🔴 LIVE · ' : 'LIVE 예정 · ') + live.title, url: live.url, live: true, on: true });
     broadcastList().filter(x => x.on !== false).forEach(x => out.push(x));
+    lectures().filter(l => l.url && l.on !== false).forEach(l => out.push({ id: 'LEC-' + l.id, kind: 'youtube', lecId: l.id, title: '🎓 ' + l.title, url: l.url, note: 'STEP 1 차시 강의 · ' + (l.instructor || '') + ' · ' + (l.duration || ''), on: true }));
     return out;
   }
   edu.renderTheater = function () {
@@ -286,7 +391,7 @@
     const ll = $('#tvLiveLink');
     if (ll) { if (live.url && live.status === 'ON AIR') { ll.style.display = ''; ll.href = live.url; } else ll.style.display = 'none'; }
     const pl = $('#tvPlaylist');
-    if (pl) pl.innerHTML = list.map((x, i) => '<button type="button" class="tv-item' + (x.id === th.curId ? ' active' : '') + '" data-tv-play="' + esc(x.id) + '"><span class="b">' + (x.kind === 'edu' ? 'STEP 1 필수' : x.kind === 'youtube' ? '영상' : x.kind === 'live' ? 'LIVE' : x.kind === 'notice' ? '안내 방송' : '등록 대기') + (x.note ? ' · ' + esc(x.note) : '') + '</span>' + esc(x.title) + '</button>').join('') || '<div class="empty">편성된 방송이 없습니다.</div>';
+    if (pl) pl.innerHTML = list.map((x, i) => '<button type="button" class="tv-item' + (x.id === th.curId ? ' active' : '') + '" data-tv-play="' + esc(x.id) + '"><span class="b">' + (x.lecId ? '차시 강의' : x.kind === 'edu' ? 'STEP 1 필수' : x.kind === 'youtube' ? '영상' : x.kind === 'live' ? 'LIVE' : x.kind === 'notice' ? '안내 방송' : '등록 대기') + (x.note ? ' · ' + esc(x.note) : '') + '</span>' + esc(x.title) + '</button>').join('') || '<div class="empty">편성된 방송이 없습니다.</div>';
     $$('#tvPlaylist [data-tv-play]').forEach(b => b.addEventListener('click', () => edu.tvPlay(b.getAttribute('data-tv-play'))));
     if (!cur) { screen.innerHTML = '<div class="tv-ph"><strong>편성된 방송이 없습니다</strong></div>'; return; }
     const titleEl = $('#tvTitle'); if (titleEl) titleEl.textContent = cur.title;
