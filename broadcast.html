@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소상공인일자리지원센터 — 외부 모니터 송출 화면 (관객용)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#05080e;color:#fff;font-family:'Pretendard','Malgun Gothic',sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05080e}
+  #frame{position:relative;width:100vw;height:100vh;max-width:177.78vh;max-height:56.25vw;background:linear-gradient(150deg,#182842,#0b1220);overflow:hidden}
+  #screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:4.5% 6%}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .idx{font-size:clamp(12px,1.25vw,22px);color:#ffb35c;font-weight:800;letter-spacing:.08em}
+  h1{font-size:clamp(22px,3.4vw,64px);line-height:1.22;margin:clamp(8px,1.4vw,22px) 0;letter-spacing:-.02em}
+  ul{margin:0;padding-left:1.15em;font-size:clamp(14px,2.05vw,40px);line-height:1.55}
+  li{margin-bottom:.4em}
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#b7c6da;gap:1vw;font-size:clamp(14px,1.8vw,30px);padding:6%}
+  .ph strong{color:#fff;font-size:clamp(22px,3vw,52px)}
+  #bar{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));padding:2.2% 3%;display:flex;justify-content:space-between;align-items:flex-end;gap:2vw;transition:opacity .25s}
+  #bar.hide{opacity:0;pointer-events:none}
+  #notes{font-size:clamp(12px,1.3vw,22px);line-height:1.5;color:#dbe7f7;max-width:72%}
+  #notes strong{color:#fff}
+  #right{text-align:right;font-size:clamp(11px,1.15vw,18px);color:#cbd8ea;white-space:nowrap}
+  #next{color:#ffb35c;font-weight:700}
+  #breath{position:absolute;right:3.5%;top:4%;width:clamp(90px,15vw,260px);aspect-ratio:1;display:none;align-items:center;justify-content:center;flex-direction:column;border-radius:50%;
+    background:radial-gradient(circle at 50% 45%,rgba(80,160,255,.55),rgba(20,50,110,.35));border:3px solid rgba(160,205,255,.75);box-shadow:0 0 60px rgba(70,140,255,.5);transition:transform 4s ease-in-out;text-align:center;font-weight:800;font-size:clamp(12px,1.3vw,22px)}
+  #breath b{font-size:clamp(18px,2.4vw,40px);display:block}
+  #breath.shrink{transform:scale(.72)}
+  #breath.hold{transform:scale(1)}
+  #badge{position:absolute;left:3%;top:4%;font-size:clamp(11px,1.05vw,16px);font-weight:800;padding:.4em .9em;border-radius:999px;background:rgba(255,255,255,.12);color:#dbe7f7}
+  #badge.live{background:#e11d48;color:#fff}
+  #ctrl{position:fixed;right:12px;top:12px;display:flex;gap:8px;z-index:20;opacity:.35;transition:opacity .2s}
+  #ctrl:hover{opacity:1}
+  #ctrl button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  #waiting{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:14px;font-size:clamp(15px,1.6vw,24px);color:#b7c6da;background:#05080e;z-index:10;padding:6%}
+  #waiting strong{color:#fff;font-size:clamp(22px,2.4vw,38px)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <div id="screen"></div>
+  <div id="badge"></div>
+  <div id="breath"><span id="brPhase">들숨</span><b id="brCount">4</b></div>
+  <div id="bar"><div id="notes"></div><div id="right"><div id="next"></div><div id="org">소상공인일자리지원센터 · 010-8431-5550</div></div></div>
+</div></div>
+<div id="ctrl">
+  <button type="button" id="fsBtn">전체화면</button>
+  <button type="button" id="hideBtn">자막·바 숨김</button>
+</div>
+<div id="waiting"><strong>외부 모니터 송출 대기 중…</strong><span>메인 화면의 교육센터에서 「외부 모니터 송출창 열기」를 누르면 이 화면에 강의가 표시됩니다.<br>이 창을 TV·모니터로 드래그한 뒤 전체화면을 눌러 주세요.</span><span style="font-size:.8em;color:#7f8fa6">연결: HDMI/USB-C 케이블(유선) 또는 Wi-Fi 무선 미러링(Smart View·Cast·AirPlay). 블루투스는 음성 전용이라 화면 전송을 지원하지 않습니다.</span></div>
+<script>
+(function(){
+  const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('sgj-broadcast') : null;
+  const screenEl=document.getElementById('screen'), notesEl=document.getElementById('notes'), nextEl=document.getElementById('next'), badgeEl=document.getElementById('badge');
+  const breathEl=document.getElementById('breath'), brPhase=document.getElementById('brPhase'), brCount=document.getElementById('brCount'), waiting=document.getElementById('waiting');
+  const bar=document.getElementById('bar');
+  let breathTimer=null, breathSeq=null;
+
+  function embed(u){ if(!u) return ''; const m=String(u).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([\w-]{6,})/); return m?('https://www.youtube.com/embed/'+m[1]):u; }
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function render(s){
+    if(!s) return;
+    waiting.style.display='none';
+    if(s.live && s.live.status==='ON AIR'){ badgeEl.className='live'; badgeEl.textContent='🔴 LIVE ON AIR'; } else if(s.live && s.live.status==='예정'){ badgeEl.className=''; badgeEl.textContent='다음 방송 예정'; } else { badgeEl.className=''; badgeEl.textContent=''; }
+    const c=s.cur||{};
+    if(c.kind==='video'){
+      screenEl.innerHTML = c.url ? '<iframe src="'+esc(embed(c.url))+'" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' : '<div class="ph"><strong>영상 없음</strong></div>';
+    } else if(c.kind==='slide'){
+      screenEl.innerHTML = '<div class="idx">'+esc(c.idx||'')+'</div><h1>'+esc(c.title||'')+'</h1><ul>'+(c.bullets||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+    } else {
+      screenEl.innerHTML = '<div class="ph"><strong>'+esc(c.title||'외부 송출 대기')+'</strong><span>'+esc(c.note||'')+'</span></div>';
+    }
+    notesEl.innerHTML = s.notes || '';
+    nextEl.textContent = s.next ? ('다음 강의: '+s.next) : '';
+    // 4-4-4 호흡 원
+    stopBreath();
+    if(s.breath && s.breath.on){
+      breathEl.style.display='flex';
+      if(s.breath.mode==='auto'){
+        breathSeq = [ ['들숨',4,'expand'], ['멈춤',4,'hold'], ['날숨',4,'shrink'] ];
+        let i=0, t=0;
+        const step=()=>{ const [ph,sec,cls]=breathSeq[i%3]; brPhase.textContent=ph; breathEl.className=cls; let n=sec; brCount.textContent=n; clearInterval(breathTimer);
+          breathTimer=setInterval(()=>{ n--; if(n<=0){ clearInterval(breathTimer); i++; step(); } else brCount.textContent=n; },1000); };
+        step();
+      } else {
+        breathEl.className = s.breath.mode==='shrink'?'shrink':(s.breath.mode==='expand'?'':'hold');
+        brPhase.textContent = s.breath.phase || ({expand:'들숨',hold:'멈춤',shrink:'날숨'}[s.breath.mode]||'호흡');
+        brCount.textContent = '4';
+        breathEl.style.display='flex';
+      }
+    } else { breathEl.style.display='none'; }
+  }
+  function stopBreath(){ if(breathTimer){ clearInterval(breathTimer); breathTimer=null; } breathSeq=null; }
+
+  if(ch){ ch.onmessage = (ev)=>{ if(ev.data && ev.data.type==='state') render(ev.data.state); }; }
+  window.addEventListener('storage', (ev)=>{ if(ev.key==='sgj_cast_state' && ev.newValue){ try{ render(JSON.parse(ev.newValue)); }catch(e){} } });
+  window.addEventListener('resize', ()=>{});
+  try { const last=localStorage.getItem('sgj_cast_state'); if(last) render(JSON.parse(last)); } catch(e){}
+
+  document.getElementById('fsBtn').addEventListener('click', ()=>{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); });
+  document.getElementById('hideBtn').addEventListener('click', ()=>{ bar.classList.toggle('hide'); });
+  let hideT=null;
+  document.addEventListener('mousemove', ()=>{ bar.classList.remove('hide'); if(hideT) clearTimeout(hideT); hideT=setTimeout(()=>bar.classList.remove('hide'), 100); });
+})();
+</script>
+</body>
+</html>

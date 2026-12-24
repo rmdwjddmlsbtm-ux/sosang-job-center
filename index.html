@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>소상공인일자리지원센터</title>
+<meta name="description" content="소상공인일자리지원센터(사업자등록번호 562-92-02097) 공식 홈페이지. 17개 시·도 16개 분야 구인·구직 신청, 전국 바로 매칭, 법정 수수료 계산기, 온라인 직무·안전 교육센터, 지사·지부 안내.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">본문 바로가기</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="utility-bar">
+    <div class="wrap utility-inner">
+      <span class="utility-item">사업자등록번호 <strong>562-92-02097</strong></span>
+      <span class="utility-item">대표 <strong>김영일</strong></span>
+      <span class="utility-item utility-notice" id="noticeBar"></span>
+      <a class="utility-tel" href="tel:01084315550">상담 010-8431-5550</a>
+    </div>
+  </div>
+  <div class="wrap header-inner">
+    <a class="brand" href="#home" aria-label="소상공인일자리지원센터 홈">
+      <span class="brand-mark" aria-hidden="true">일</span>
+      <span class="brand-text"><strong>소상공인일자리지원센터</strong><small>전국 바로매칭 · 구인구직 · 직무교육</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav" aria-label="주 메뉴">
+      <a href="#home" data-nav="home" data-i18n="nav.home">홈</a>
+      <a href="#match" data-nav="match" data-i18n="nav.match">바로매칭</a>
+      <a href="#apply" data-nav="apply" data-i18n="nav.apply">구인·구직 신청</a>
+      <a href="#fees" data-nav="fees" data-i18n="nav.fees">요금·수수료</a>
+      <a href="#pay" data-nav="pay" data-i18n="nav.pay">결제·정산</a>
+      <a href="#edu" data-nav="edu" data-i18n="nav.edu">교육센터</a>
+      <a href="#branch" data-nav="branch" data-i18n="nav.branch">지사·지부</a>
+      <a href="#global" data-nav="global" data-i18n="nav.global">국외·글로벌</a>
+      <a href="#resources" data-nav="resources" data-i18n="nav.resources">자료실</a>
+      <a href="#about" data-nav="about" data-i18n="nav.about">센터소개</a>
+      <a href="#board" data-nav="board" data-i18n="nav.board">공지·문의</a>
+      <a href="#info" data-nav="info" data-i18n="nav.info">안내</a>
+    </nav>
+    <select class="lang-select" id="langSelect" aria-label="언어 선택 / Language"></select>
+    <div class="header-auth" id="headerAuth"><!-- JS --></div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HOME ================= -->
+<section class="view" id="view-home" data-view="home">
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <div class="hero-badges" id="heroBadges"></div>
+        <h1 data-i18n="hero.title">전국 어디서나,<br>필요한 인력과 일자리를 <em>바로</em> 연결합니다</h1>
+        <p class="hero-lead" data-i18n="hero.lead">주방·가사·청소·동행·돌봄·행사·농사일·건설일용까지 <strong>16개 분야</strong>. 구직자와 사장님이 조건을 넣으면 <strong>자동 매칭 점수</strong>로 바로 연결하고, 현장 투입 전 <strong>무료 사전 직무·안전 교육</strong>까지 한 곳에서 안내합니다. 국내·국외(해외) 구인·구직 모두 접수합니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#apply" data-opentab="seeker" data-gate="apply" data-i18n="hero.btnSeeker">구직 신청하기</a>
+          <a class="btn btn-dark" href="#apply" data-opentab="employer" data-gate="apply" data-i18n="hero.btnEmployer">구인 신청하기</a>
+          <a class="btn btn-ghost" href="#match" data-i18n="hero.btnMatch">전국 바로매칭</a>
+        </div>
+        <p class="hero-note">※ 허가증(국내·국외 유료직업소개소 등록증): <span class="license-slot" data-license-slot>[허가증 등록 예정 — 서류 업로드 시 즉시 반영]</span> · [국외 유료직업소개소 허가증 등록 예정]</p>
+        <p class="hero-note" id="langNote" style="display:none"></p>
+        <p class="hero-note" id="langNote" style="display:none"></p>
+      </div>
+      <div class="hero-card" aria-label="센터 신뢰 정보">
+        <div class="hero-card-head">
+          <span class="tag tag-orange">공식 창구</span>
+          <h2>소상공인일자리지원센터</h2>
+          <p>직업소개소 · 국외직업소개소</p>
+        </div>
+        <ul class="trust-list">
+          <li><span>사업자등록번호</span><strong>562-92-02097</strong></li>
+          <li><span>대표</span><strong>김영일</strong></li>
+          <li><span>소재지</span><strong>경북 구미시 여헌로 32-5, 1층(인의동)</strong></li>
+          <li><span>전화·문자</span><strong><a href="tel:01084315550">010-8431-5550</a></strong></li>
+          <li><span>회비·입금계좌</span><strong>NH농협은행 301-3640-7899-61</strong></li>
+        </ul>
+        <div class="hero-card-actions">
+          <button class="btn btn-sm btn-outline" type="button" data-open-modal="bizModal">사업자등록증 보기</button>
+          <button class="btn btn-sm btn-outline" type="button" data-open-modal="adInquiryModal">배너광고 문의</button>
+        </div>
+        <div class="wage-mini" id="homeWageMini"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap"><div class="banner-slot" id="bannerTop" data-slot="top" aria-label="상단 배너"></div></div>
+
+  <div class="wrap home-section">
+    <div class="section-head">
+      <div><span class="eyebrow">16개 분야</span><h2 data-i18n="sec.cats">어떤 일손이 필요하세요?</h2></div>
+      <span class="tag">기존 구글 폼 11개 분야와 호환</span>
+      <a class="link-more" href="#fees">분야별 요금표 전체 보기 →</a>
+    </div>
+    <div class="cat-grid" id="homeCatGrid"></div>
+  </div>
+
+  <div class="wrap home-section">
+    <div class="section-head">
+      <div><span class="eyebrow">2단계 안내</span><h2>이용 순서</h2></div>
+    </div>
+    <ol class="steps">
+      <li><span class="step-no">1</span><h3>회원가입 · 로그인</h3><p>구직자·구인자 구분, 지역·관심 분야(16개) 입력. 매칭 신청·신청서 제출·교육 확인증·결제 요청·지갑은 로그인 후 이용합니다.</p></li>
+      <li><span class="step-no">2</span><h3>조건 입력 → 자동 매칭</h3><p>국내/국외·지역·16개 분야·근무 형태·희망 급여·교육 이수·신뢰 점수로 점수를 계산해 조건에 맞는 카드를 즉시 보여 드립니다.</p></li>
+      <li><span class="step-no">3</span><h3>STEP 1 무료 사전교육 (필수)</h3><p>CS·위생·안전·돌봄 4코스 학습 + 퀴즈 80점 이상 → 사전 직무교육 이수 확인증 발급.</p></li>
+      <li><span class="step-no">4</span><h3>매칭 확정 → 투입 완료</h3><p>매칭 요청 → 수락/협의 → 현장교육 확인 → 매칭 확정 → 투입 완료까지 단계별로 진행합니다.</p></li>
+    </ol>
+  </div>
+
+  <div class="wrap home-section">
+    <div class="section-head">
+      <div><span class="eyebrow">전국 바로매칭</span><h2>내 조건으로 바로 찾아보기</h2></div>
+      <a class="link-more" href="#match">매칭 프로그램 열기 →</a>
+    </div>
+    <div class="quick-match" id="homeQuickMatch"></div>
+  </div>
+
+  <div class="wrap"><div class="banner-slot" id="bannerMid" data-slot="mid" aria-label="중단 배너"></div></div>
+
+  <div class="wrap home-section">
+    <div class="section-head">
+      <div><span class="eyebrow">온라인 교육센터</span><h2>현장교육은 필수, 자격과정은 덤</h2></div>
+      <a class="link-more" href="#edu">교육센터 가기 →</a>
+    </div>
+    <div class="edu-teaser" id="homeEduTeaser"></div>
+  </div>
+
+  <div class="wrap home-section">
+    <div class="section-head">
+      <div><span class="eyebrow">신뢰</span><h2>센터가 지키는 기준</h2></div>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card"><h3>공개용 사업자등록증</h3><p>상호·등록번호·대표·소재지·종목을 공개합니다. 생년월일은 가린 공개용입니다.</p><button class="btn btn-sm btn-outline" type="button" data-open-modal="bizModal">등록증 보기</button></div>
+      <div class="trust-card"><h3>법정 최저임금 준수</h3><p id="trustMinWage"></p></div>
+      <div class="trust-card"><h3>투명한 소개요금</h3><p id="trustFee"></p></div>
+      <div class="trust-card"><h3>허가증 등록 자리</h3><p>국내·국외 유료직업소개소 등록(허가)증은 서류를 받는 대로 번호·이미지를 그대로 게시합니다. <span class="license-slot" data-license-slot>[허가증 등록 예정 — 서류 업로드 시 즉시 반영]</span> · [국외 유료직업소개소 허가증 등록 예정]</p></div>
+    </div>
+  </div>
+
+  <div class="wrap home-section">
+    <div class="section-head">
+      <div><span class="eyebrow">국외·글로벌</span><h2>국외 사업 & 인력 교류 매칭</h2></div>
+      <a class="link-more" href="#global">국외·글로벌 섹션 보기 →</a>
+    </div>
+    <div class="panel" style="margin-top:0"><p class="form-hint" style="margin:0 0 8px">교원 교환·강사 파견, 대학·기관 MOU, 외국인 유학생 합법 연계, K-푸드·발효·전통주·파크골프 전문 인력 파견, 지자체 계절근로 협력, 해외 지사·지부 파트너십 — 6대 분야 상담 접수.</p><div class="match-tags"><span class="pill info">국외 유료직업소개사업 등록(허가) 필수</span><span class="pill info">출입국관리법 적법 비자</span><span class="pill info">상대국 법령 준수</span><span class="pill bad">무허가·불법 알선 금지</span></div><div class="match-actions"><a class="btn btn-sm btn-dark" href="#global">국외·글로벌 상담 신청</a><a class="btn btn-sm btn-outline" href="#match">국외 구인·구직 매칭 보기</a></div></div>
+  </div>
+
+  <div class="wrap home-section">
+    <div class="section-head"><div><span class="eyebrow">파트너</span><h2>자매 사이트</h2></div></div>
+    <div class="banner-slot partner-slot" id="bannerPartner" data-slot="partner" aria-label="파트너 배너"></div>
+  </div>
+</section>
+
+<!-- ================= MATCH ================= -->
+<section class="view" id="view-match" data-view="match">
+  <div class="wrap page-head">
+    <span class="eyebrow">전국 바로 매칭 프로그램</span>
+    <h2>구인 ↔ 구직 조건 기반 자동 매칭</h2>
+    <p>국내/국외(해외) · 지역(시·도/시·군·구/국가) · 16개 대분류 분야 · 근무 형태 · 희망 급여 · STEP 1 교육 이수 여부 · 회원 신뢰 점수(구인자 모드)를 종합해 <strong>100점 만점 매칭 점수</strong>를 계산합니다. 목록은 <span class="sample-badge">샘플 데이터 — 실제 접수 연동 전</span>이며, 실제 신청은 홈페이지 구인·구직 신청서로 접수됩니다.</p>
+    <p class="form-hint" style="margin-top:6px">※ 국외 유료직업소개는 직업안정법상 <strong>국외 유료직업소개사업 등록(허가)</strong> 및 상대국 법령·비자 절차 준수가 필수입니다. 무허가 알선·불법 취업 알선 금지.</p>
+  </div>
+  <div class="wrap match-layout">
+    <div class="match-panel">
+      <div class="seg-tabs" id="matchModeTabs" role="tablist">
+        <button type="button" class="seg-btn active" data-mode="seeker">구직자 — 일자리 찾기</button>
+        <button type="button" class="seg-btn" data-mode="employer">구인자 — 인력 찾기</button>
+      </div>
+      <form class="filter-form" id="matchForm" autocomplete="off">
+        <div class="field">
+          <label for="mfScope">국내 / 국외(해외)</label>
+          <select id="mfScope"></select>
+        </div>
+        <div class="field">
+          <label for="mfCountry">국외 국가</label>
+          <select id="mfCountry"></select>
+        </div>
+        <div class="field">
+          <label for="mfSido">시·도 (국내)</label>
+          <select id="mfSido"></select>
+        </div>
+        <div class="field">
+          <label for="mfSigungu">시·군·구 (선택)</label>
+          <input id="mfSigungu" type="text" placeholder="예: 구미시">
+        </div>
+        <div class="field">
+          <label for="mfCat">분야 (16개 대분류)</label>
+          <select id="mfCat"></select>
+        </div>
+        <div class="field">
+          <label for="mfWork">근무 형태</label>
+          <select id="mfWork"></select>
+        </div>
+        <div class="field">
+          <label for="mfPayType">급여 형태</label>
+          <select id="mfPayType"><option value="시급">시급</option><option value="일급">일급</option></select>
+        </div>
+        <div class="field">
+          <label for="mfPay" id="mfPayLabel">희망 시급 (원, 선택)</label>
+          <input id="mfPay" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 12000">
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary" type="submit" id="matchRunBtn">자동 매칭 시작</button>
+          <button class="btn btn-ghost" type="button" id="matchResetBtn">초기화</button>
+        </div>
+        <p class="form-hint">점수 기준 — 구직자 모드: 지역 25 · 분야 40 · 근무형태 15 · 급여 15 · <strong>STEP 1 교육 이수 5점 가산(교육 이수 배지)</strong> / 구인자 모드: 지역 25 · 분야 35 · 근무형태 15 · 급여 15 · 교육 5 · <strong>신뢰 점수 5</strong></p>
+      </form>
+      <div class="match-summary" id="matchSummary"></div>
+      <div class="match-results" id="matchResults"></div>
+    </div>
+    <aside class="match-side">
+      <div class="side-card">
+        <h3>내 매칭 현황</h3>
+        <div id="matchMyList"></div>
+      </div>
+      <div class="side-card">
+        <h3>매칭 단계</h3>
+        <ol class="stage-legend" id="stageLegend"></ol>
+        <p class="side-note">단계 전환 버튼은 화면 체험용입니다. 실제 진행은 센터(010-8431-5550)가 확인합니다.</p>
+      </div>
+      <div class="side-card side-ad">
+        <div class="banner-slot" data-slot="mid" id="bannerMatchSide"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= APPLY ================= -->
+<section class="view" id="view-apply" data-view="apply">
+  <div class="wrap page-head">
+    <span class="eyebrow">구인·구직 신청</span>
+    <h2>구직 신청 / 구인 신청</h2>
+    <p>로그인 후 신청서를 작성하면 <strong>접수번호가 즉시 발급</strong>되고 마이페이지·양방향 매칭 보드·관리자 대장에 바로 등록됩니다. 국내·국외(해외) 모두 접수할 수 있으며, 기존 구글 폼 11개 분야 선택지와도 호환됩니다(추가 세분화 분야는 메모란 또는 본 홈페이지 신청폼 이용).</p>
+  </div>
+  <div class="wrap apply-layout">
+    <div class="apply-main">
+      <div class="seg-tabs" id="applyTabs" role="tablist">
+        <button type="button" class="seg-btn active" data-tab="seeker">① 구직 신청 (일하실 분)</button>
+        <button type="button" class="seg-btn" data-tab="employer">② 구인 신청 (사장님·업체)</button>
+      </div>
+      <div id="applyFormWrap"></div>
+      <div id="applySummary"></div>
+      <div class="panel" style="margin-top:24px">
+        <h3>내가 저장한 신청서</h3>
+        <div id="applySavedList"></div>
+      </div>
+    </div>
+    <aside class="apply-side">
+      <div class="side-card">
+        <h3>홈페이지에서 바로 접수됩니다</h3>
+        <p class="form-hint">신청서를 제출하면 <strong>접수번호가 즉시 발급</strong>되고 마이페이지·양방향 매칭 보드·관리자 대장에 바로 등록됩니다. 구글 폼으로 넘어가면서 정보가 누락될 걱정이 없습니다.</p>
+        <p class="side-note">문자 접수: <a href="sms:01084315550">010-8431-5550</a></p>
+        <p class="side-note">※ 기존 구글 폼으로 접수하신 분은 관리자에서 통합 관리(백업 링크) — <a id="linkJobForm" href="https://docs.google.com/forms/d/e/1FAIpQLSfu9SEjDOJL8T1pJ88jYSn_BjGuLu3r_E42np07q1FvKBWnpg/viewform" target="_blank" rel="noopener">구직 폼</a> · <a id="linkEmployerForm" href="https://docs.google.com/forms/d/e/1FAIpQLSej09VnzgudQwP3M4iFwzgnJ73RBrGaCGASFEApHfkUi8rzuQ/viewform" target="_blank" rel="noopener">구인 폼</a></p>
+      </div>
+      <div class="side-card">
+        <h3>신청 전에 확인하세요</h3>
+        <ul class="plain-list">
+          <li>2026년 최저임금 시급 <strong id="applyMinWage">10,320원</strong> 이상</li>
+          <li>구직자 소개요금 1% 이하(사전 서면계약 시에만)</li>
+          <li>회원제 월회비 86,270원 이하</li>
+          <li>개인정보는 접수·매칭 목적으로만 사용</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= FEES ================= -->
+<section class="view" id="view-fees" data-view="fees">
+  <div class="wrap page-head">
+    <span class="eyebrow">요금표 · 법정 수수료</span>
+    <h2>16개 대분류 요금표와 법정 소개요금 계산기</h2>
+    <p id="feesWageLine"></p>
+  </div>
+  <div class="wrap fees-layout">
+    <div class="fees-table-wrap panel" id="feesPrintArea">
+      <div class="panel-head">
+        <h3>16개 대분류 요금표 <span class="tag" id="feesYearTag">2026년</span></h3>
+        <button class="btn btn-sm btn-outline no-print" type="button" id="feesPrintBtn">공시용 요금표 인쇄 / PDF 저장</button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table fee-table" id="feeTable">
+          <thead><tr><th>분야 및 업무</th><th>반일 (4시간)</th><th>종일 (8시간)</th><th>시급 환산</th></tr></thead>
+          <tbody id="feeTableBody"></tbody>
+        </table>
+      </div>
+      <div class="fee-legal" id="feeLegal"></div>
+      <h3 style="font-size:17px;margin:18px 0 6px">분야별 적용 수수료율 공시 (법정 상한 vs 센터 적용 예시 요율)</h3>
+      <p class="form-hint" style="margin-bottom:8px">센터 예시 요율은 관리자 페이지에서 확정·변경할 수 있으며, <strong>법정 상한을 절대 넘을 수 없습니다.</strong> 15번 건설·설비·철거 일용은 법정 상한 10%로 자동 잠깁니다.</p>
+      <div class="table-scroll"><table class="data-table small" id="rateTable"><thead><tr><th>분야 (16개 대분류)</th><th>구인자 적용 요율</th><th>구직자 적용 요율</th><th>건설일용 잠금</th><th>1일(8시간) 기준 예시 수수료</th></tr></thead><tbody id="rateTableBody"></tbody></table></div>
+      <p class="table-note">※ 위 일당은 파출·단기 참고 단가이며, 실제 급여는 경력·작업 강도·식사 제공 여부에 따라 상호 협의합니다. 장기요양보험 적용 방문요양은 자격증 소지자 별도 안내, 주휴수당 등 근로기준법을 준수합니다.</p>
+    </div>
+    <aside class="fees-side">
+      <div class="panel">
+        <h3>법정 수수료 계산기</h3>
+        <div class="calc-row">
+          <label for="calcRole">구분</label>
+          <select id="calcRole">
+            <option value="employer">구인자 (사장님·고객)</option>
+            <option value="construction">구인자 — 건설일용</option>
+            <option value="seeker">구직자 (일하시는 분)</option>
+            <option value="member">회원제 월회비</option>
+          </select>
+        </div>
+        <div class="calc-row" id="calcCatRow">
+          <label for="calcCat">분야 (16개 대분류 — 15번 건설일용은 10% 자동 적용)</label>
+          <select id="calcCat"><option value="0">분야 선택 안 함</option></select>
+        </div>
+        <div id="calcWageFields">
+          <div class="calc-row">
+            <label for="calcWageType">임금 형태</label>
+            <select id="calcWageType"><option value="hourly">시급</option><option value="daily">일급(8시간)</option><option value="monthly">월급(209시간)</option></select>
+          </div>
+          <div class="calc-row">
+            <label for="calcWage">임금액 (원)</label>
+            <input id="calcWage" type="number" inputmode="numeric" min="0" step="100" value="12000">
+          </div>
+          <div class="quick-calc" id="quickCalc"></div>
+          <div class="calc-row">
+            <label for="calcDays">총 임금 기준 <small>(일급×일수 또는 시급×시간×일수)</small></label>
+            <select id="calcDays">
+              <option value="1">1일 기준</option>
+              <option value="20">1개월(20일) 기준</option>
+              <option value="60">3개월(60일) 기준 — 3개월 이상 근무</option>
+            </select>
+          </div>
+        </div>
+        <div class="calc-result" id="calcResult"></div>
+        <label class="checkline"><input type="checkbox" id="calcContract"> 사전 서면계약(소개요금약정서 3부 작성)을 체결했습니다 <span class="muted">— 구직자 요금 징수 조건</span></label>
+        <p class="form-hint">계산 결과는 법정 상한선 안내용입니다. 실제 징수는 계약서 기준이며, 상한을 넘을 수 없습니다.</p>
+      </div>
+      <div class="panel">
+        <h3>공시·개정 이력</h3>
+        <div class="table-scroll"><table class="data-table small" id="wageHistoryTable"></table></div>
+        <p class="form-hint">기준이 바뀌면 관리자 페이지 「임금·요금 공시 관리」에서 공시를 업데이트하고, 이전 버전은 이력에 그대로 보존합니다.</p>
+      </div>
+      <div class="panel">
+        <h3>요금표 이미지 (원본 게시물)</h3>
+        <img class="fee-poster" src="images/분야별_요금표.png" alt="소상공인일자리지원센터 분야별 요금표·소개요금 안내" loading="lazy">
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= PAY ================= -->
+<section class="view" id="view-pay" data-view="pay">
+  <div class="wrap page-head">
+    <span class="eyebrow">결제 · 정산</span>
+    <h2>결제 수단 안내 및 결제 요청</h2>
+    <p id="payStatusText"></p>
+  </div>
+  <div class="wrap pay-layout">
+    <div class="pay-main">
+      <div class="panel">
+        <h3>무통장 입금 (지금 바로 사용 가능)</h3>
+        <div id="payAccounts" data-account-primary></div>
+        <div class="match-actions"><button class="btn btn-outline btn-sm" type="button" id="copyDepositMsgBtn">입금 확인 요청 문자 복사</button></div>
+        <p class="form-hint">입금자명은 신청자 성함으로 해 주세요. 입금 후 문자(010-8431-5550) 또는 아래 「결제 요청」으로 알려 주시면 관리자가 입금을 확인합니다.</p>
+      </div>
+
+      <div class="panel">
+        <h3>결제 항목 선택 <small>(5종)</small></h3>
+        <div class="field">
+          <label for="payItemType">결제 항목</label>
+          <select id="payItemType">
+            <option value="fee">① 직업소개 법정 수수료 (구인 30%·건설 10%·구직 1% 이하)</option>
+            <option value="member">② 회원제 월회비 (86,270원 이하)</option>
+            <option value="banner">③ 배너광고 입점료 (예시 단가 — 원장님 확정 후 변경)</option>
+            <option value="branch">④ 지사·지부 협약금/가입비 (협의 금액)</option>
+            <option value="course">⑤ 연계 민간자격 과정 (한국JJ 결제 페이지로 이동)</option>
+          </select>
+        </div>
+        <div id="payItemFields"></div>
+        <div class="pay-methods">
+          <h4>결제 수단</h4>
+          <label class="method-opt is-ready"><input type="radio" name="payMethod" value="bank" checked> <strong>무통장 입금</strong> <span>기존 회비 공지 계좌 NH농협은행 301-3640-7899-61 · 후원·입금 계좌 NH농협은행 312-0120-5128-21 (예금주 확인 중) — 지금 바로 사용 가능</span></label>
+          <label class="method-opt"><input type="radio" name="payMethod" value="card" disabled> <strong>신용·체크카드</strong> <span>PG 심사 통과 후 즉시 활성화</span></label>
+          <label class="method-opt"><input type="radio" name="payMethod" value="easy" disabled> <strong>간편결제 (카카오·네이버·토스페이)</strong> <span>PG 심사 통과 후 즉시 활성화</span></label>
+          <label class="method-opt"><input type="radio" name="payMethod" value="transfer" disabled> <strong>계좌이체</strong> <span>PG 심사 통과 후 즉시 활성화</span></label>
+        </div>
+        <div class="pay-submit">
+          <button class="btn btn-primary" type="button" id="payRequestBtn" data-gate="pay">결제 요청 / 입금 확인 요청</button>
+          <span class="form-hint">※ 카드결제는 허가증(등록증) 제출과 PG 심사를 거쳐 연동됩니다. 가짜 카드번호 입력칸이나 가짜 결제 완료 처리는 제공하지 않습니다.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>결제 예정 명세서</h3>
+        <div id="payStatement"></div>
+      </div>
+    </div>
+    <aside class="pay-side">
+      <div class="side-card">
+        <h3>PG 연동 상태</h3>
+        <div id="pgStatusCards"></div>
+        <p class="side-note">연동 사양: <code>PG_카드결제_연동_안내.md</code> · config 위치 <code>js/data.js → SGJ.CONFIG.payment</code></p>
+      </div>
+      <div class="side-card">
+        <h3>내 결제 요청 내역</h3>
+        <div id="myPayList"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= EDU ================= -->
+<section class="view" id="view-edu" data-view="edu">
+  <div class="wrap page-head">
+    <span class="eyebrow">온라인 직무·안전 교육센터</span>
+    <h2>STEP 1 현장교육은 필수 · STEP 2 자격과정은 덤</h2>
+    <p><strong>STEP 1(필수·무료)</strong> 현장 투입 전 기초 직무·안전 4코스를 학습·퀴즈 통과하면 <strong>사전 직무교육 이수 확인증</strong>이 발급됩니다. <strong>STEP 2(선택·추천)</strong>는 한국JJ인재개발진흥원 등록 민간자격 심화 과정으로 이어집니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="theater" id="theater">
+      <div class="theater-main">
+        <div class="theater-screen" id="tvScreen" aria-label="방송 화면"></div>
+        <div class="theater-bar">
+          <div class="tv-meta"><span class="tv-live-badge" id="tvLiveBadge">OFFLINE</span><strong id="tvTitle">방송 제목</strong></div>
+          <div class="tv-actions">
+            <button class="btn btn-sm btn-primary" type="button" id="tvFsBtn">전체화면 교육 모드</button>
+            <button class="btn btn-sm btn-dark" type="button" id="tvCastBtn" data-i18n="cast.open">📺 외부 모니터 송출창 열기</button>
+            <button class="btn btn-sm btn-outline" type="button" id="tvGuideBtn" data-i18n="cast.guide">🔌 연결 방법 안내</button>
+            <a class="btn btn-sm btn-dark" id="tvLiveLink" href="#" target="_blank" rel="noopener" style="display:none">LIVE 참여 ↗</a>
+            <button class="btn btn-sm btn-outline" type="button" id="tvPrevBtn">← 이전 강의</button>
+            <button class="btn btn-sm btn-outline" type="button" id="tvNextBtn">다음 강의 →</button>
+          </div>
+        </div>
+        <div class="theater-notes" id="tvNotes"></div>
+        <div class="theater-breath" id="tvBreath">
+          <strong data-i18n="cast.breath">4-4-4 호흡 안내 (외부 송출 화면 원 표시)</strong>
+          <label class="checkline"><input type="checkbox" id="tvBreathOn"> <span>호흡 원 표시</span></label>
+          <button class="btn btn-sm btn-ghost" type="button" data-breath="auto">자동 4-4-4</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-breath="expand">들숨 4초</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-breath="hold">멈춤 4초</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-breath="shrink">날숨 4초</button>
+          <span class="form-hint" id="tvCastStatus" style="display:inline"></span>
+        </div>
+      </div>
+      <aside class="theater-side">
+        <h3 data-i18n="edu.theater">큰 화면 방송·영상 교육관 (시어터)</h3>
+        <div class="tv-playlist" id="tvPlaylist"></div>
+      </aside>
+    </div>
+    <div class="edu-flow">
+      <div class="flow-card flow-1"><span class="flow-tag">STEP 1 · 필수 · 무료</span><h3>현장 직무·안전 교육 4코스</h3><p>CS · 위생 · 안전 · 돌봄 → 모듈별 슬라이드 학습 → 퀴즈 80점 이상 → 이수 확인증</p></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-card flow-2"><span class="flow-tag">STEP 2 · 선택 · 덤</span><h3>연계 민간자격 심화 과정</h3><p>청소관리사 · 가사전문관리사 · 병원동행메니져 · 아이안전지킴이 · 전통음식·발효 · 소상공인상담사 등</p></div>
+    </div>
+
+    <div class="edu-progress-bar"><div class="edu-progress-inner" id="eduProgressOverview"></div></div>
+
+    <div class="module-grid" id="eduModuleGrid"></div>
+
+    <div id="eduStudyPanel"></div>
+
+    <div class="panel cert-panel" id="certPanel"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>STEP 2 · 연계 민간자격 과정 (심화 교육)</h3>
+        <span class="tag">등록 민간자격 · 국가공인 아님</span>
+      </div>
+      <p class="form-hint">아래 과정은 한국JJ인재개발진흥원(사업자등록번호 316-94-01771)의 등록 민간자격 및 케이푸드건강문화연구소 명의 자격 중 <strong>직업소개소 11개 분야와 직결되는 실제 확인된 과정</strong>만 모았습니다. 수강료·결제·평생교육바우처는 한국JJ 홈페이지의 해당 강좌에서 직접 진행합니다.</p>
+      <div class="course-grid" id="courseGrid"></div>
+      <div class="legal-box">
+        <strong>법적 안내</strong>
+        <p>① 민간자격은 국가공인 자격증이 아니며, 등록기관(주무부처)과 등록번호를 표시합니다. ② 자격 취득이 취업이나 특정 법정 면허·자격(요양보호사, 간병사, 보건증 등)을 대체하지 않습니다. ③ STEP 1 이수 확인증은 소상공인일자리지원센터 자체 사전 직무교육의 이수 사실을 확인하는 문서이며, 국가공인 자격증이나 산업안전보건법상 법정 의무교육·식품위생법상 건강진단결과서(보건증) 등을 대체하지 않습니다.</p>
+      </div>
+    </div>
+
+    <div class="banner-slot partner-slot" data-slot="partner" id="bannerEduPartner" aria-label="파트너 배너"></div>
+  </div>
+</section>
+
+<!-- ================= BRANCH ================= -->
+<section class="view" id="view-branch" data-view="branch">
+  <div class="wrap page-head">
+    <span class="eyebrow">전국 지사·지부</span>
+    <h2>전국 지사·지부 가입 / 개설 안내</h2>
+    <p>본부(경북 구미)를 중심으로 <strong>광역 지사(시·도) → 기초 지부(시·군·구)</strong> 순으로 지역 조직을 모집합니다. 현재 운영 중인 곳은 <strong>경북 구미 본부</strong>뿐이며, 나머지 시·도는 <strong>모집 중(개설 신청 가능)</strong>입니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="branch-grid" id="branchBoard"></div>
+    <div class="branch-info-grid">
+      <div class="panel">
+        <h3>구분과 역할</h3>
+        <ul class="plain-list">
+          <li><strong>본부 (구미)</strong> — 전체 운영, 매칭 시스템·교육센터·계약서 양식 제공, 지역 지사 총괄.</li>
+          <li><strong>광역 지사 (시·도)</strong> — 지역 구인·구직 발굴, 현장 교육 지원, 관내 지부 관리.</li>
+          <li><strong>기초 지부 (시·군·구)</strong> — 동네 구인처·구직자 접수, 현장 동행·매칭 관리.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>개설 절차 · 준비 서류</h3>
+        <ol class="plain-list ordered">
+          <li>가입 신청 접수(아래 신청서)</li>
+          <li>센터 상담 및 협약서 협의</li>
+          <li>사업자등록(개인사업자 가능) 및 <strong>해당 지역 유료직업소개소 등록·신고</strong> — 「직업안정법」상 유료직업소개사업은 등록(국내) 후 영업해야 하며, <strong>무등록 영업은 불가</strong>합니다.</li>
+          <li>센터 교육·시스템 교육 이수 후 지사·지부 개설</li>
+        </ol>
+        <p class="form-hint">가입비·수수료 배분 조건은 <strong>상담 및 협약서 협의 (임의 금액 확정 전)</strong>입니다. 법적 요건을 갖추지 않은 상태의 모집·소개 행위는 할 수 없습니다.</p>
+      </div>
+    </div>
+    <div class="panel" id="branchFormPanel">
+      <h3>지사·지부 가입 신청</h3>
+      <p class="form-hint">회원 로그인 후 신청하시면 마이페이지와 관리자 페이지에 함께 기록됩니다. 비회원도 문의 접수 가능합니다.</p>
+      <form id="branchForm" class="form-grid" autocomplete="off">
+        <div class="field"><label for="brName">성명 <em>*</em></label><input id="brName" type="text" required></div>
+        <div class="field"><label for="brPhone">연락처 <em>*</em></label><input id="brPhone" type="tel" required placeholder="010-0000-0000"></div>
+        <div class="field"><label for="brLevel">구분 <em>*</em></label><select id="brLevel"><option value="지사">광역 지사 (시·도)</option><option value="지부">기초 지부 (시·군·구)</option></select></div>
+        <div class="field"><label for="brSido">희망 시·도 <em>*</em></label><select id="brSido"></select></div>
+        <div class="field"><label for="brSigungu">희망 시·군·구 (지부)</label><input id="brSigungu" type="text" placeholder="예: 구미시"></div>
+        <div class="field"><label for="brBiz">사업자등록 보유 여부</label><select id="brBiz"><option value="있음">있음</option><option value="없음">없음 (개설 예정)</option></select></div>
+        <div class="field"><label for="brLic">직업소개소 등록·신고 보유 여부</label><select id="brLic"><option value="있음">있음</option><option value="없음">없음 (개설 예정)</option></select></div>
+        <div class="field field-wide"><label for="brPlan">운영 계획 메모</label><textarea id="brPlan" rows="3" placeholder="지역 인력 상황, 관심 분야, 운영 계획 등 자유롭게 적어 주세요"></textarea></div>
+        <label class="checkline field-wide"><input type="checkbox" id="brConsent" required> 개인정보 수집·이용(성명·연락처·희망 지역·계획)에 동의합니다 <em>*</em></label>
+        <div class="field-wide"><button class="btn btn-primary" type="submit">가입 신청 접수</button></div>
+      </form>
+      <div id="branchResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INFO ================= -->
+<section class="view" id="view-info" data-view="info">
+  <div class="wrap page-head">
+    <span class="eyebrow">안내 · 자주 묻는 질문 · 고객센터</span>
+    <h2>전국 17개 시·도 커버리지 및 이용 안내</h2>
+  </div>
+  <div class="wrap">
+    <div class="region-grid" id="regionGrid"></div>
+
+    <div class="info-grid">
+      <div class="panel">
+        <h3>자주 묻는 질문 (FAQ)</h3>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+      <div class="panel">
+        <h3>고객센터 · 사업자 정보</h3>
+        <ul class="trust-list">
+          <li><span>상호</span><strong>소상공인일자리지원센터</strong></li>
+          <li><span>대표</span><strong>김영일</strong></li>
+          <li><span>사업자등록번호</span><strong>562-92-02097</strong></li>
+          <li><span>개업일</span><strong>2024-02-29</strong></li>
+          <li><span>소재지</span><strong>경상북도 구미시 여헌로 32-5 1층 (인의동)</strong></li>
+          <li><span>업태 / 종목</span><strong>서비스업 / 직업소개소, 국외직업소개소</strong></li>
+          <li><span>전화·문자</span><strong><a href="tel:01084315550">010-8431-5550</a></strong></li>
+          <li><span>회비·입금계좌</span><strong>NH농협은행 301-3640-7899-61</strong></li>
+          <li><span>유료직업소개소 허가증</span><strong class="license-slot" data-license-slot>[허가증 등록 예정 — 서류 업로드 시 즉시 반영]</strong></li>
+        </ul>
+        <div class="info-actions">
+          <button class="btn btn-sm btn-outline" type="button" data-open-modal="bizModal">사업자등록증 보기</button>
+          <button class="btn btn-sm btn-outline" type="button" data-open-modal="adInquiryModal">배너광고 문의</button>
+          <a class="btn btn-sm btn-outline" href="#edu">교육센터</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GLOBAL ================= -->
+<section class="view" id="view-global" data-view="global">
+  <div class="wrap page-head">
+    <span class="eyebrow">국외·글로벌 사업 & 인력 교류 매칭</span>
+    <h2>해외 6대 분야 상담 · 매칭</h2>
+    <p>사업자등록 종목에 <strong>국외직업소개소</strong>가 포함되어 있어 국내·국외 구인·구직과 국외 사업 교류를 함께 접수합니다. 아래 6대 분야를 누르면 상담·신청서로 이어집니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="edu-flow" id="globalGrid" style="flex-wrap:wrap;gap:12px"></div>
+    <div class="legal-box" style="margin-top:6px">
+      <strong>법적 고지 (필독)</strong>
+      <p>모든 국외 사업·인력 교류는 <strong>대한민국 직업안정법(국외 유료직업소개사업 등록)·출입국관리법(적법 비자)·상대국 법령</strong>을 준수하며 진행합니다. <strong>국외 유료직업소개는 직업안정법상 국외 유료직업소개사업 등록(허가) 및 상대국 법령·비자 절차 준수가 필수이며, 무허가 알선·불법 취업 알선은 금지됩니다.</strong> 허가증 등록·협약 체결 전에는 <strong>상담·신청 접수 단계</strong>이며, [국외 유료직업소개소 허가증 등록 예정] 자리를 유지합니다. 파트너 대학·기관·파견 실적은 실제 확인된 것만 안내하며 추정으로 만들지 않습니다.</p>
+    </div>
+    <div class="panel" id="globalFormPanel">
+      <h3>국외·글로벌 상담·신청 접수</h3>
+      <form id="globalForm" class="form-grid" autocomplete="off">
+        <div class="field"><label for="glName">성명(기관·업체명) <em>*</em></label><input id="glName" type="text" required></div>
+        <div class="field"><label for="glPhone">연락처 <em>*</em></label><input id="glPhone" type="tel" required placeholder="010-0000-0000"></div>
+        <div class="field field-wide"><label for="glTopic">관심 분야 (6대 분야)</label><select id="glTopic"></select></div>
+        <div class="field"><label for="glCountry">관련 국가</label><select id="glCountry"></select></div>
+        <div class="field"><label for="glOrg">소속(선택)</label><input id="glOrg" type="text" placeholder="예: OO대학 / OO교육기관"></div>
+        <div class="field field-wide"><label for="glMemo">내용</label><textarea id="glMemo" rows="3" placeholder="교원 교환·MOU·유학생 연계·인력 파견 등 상담 내용을 적어 주세요"></textarea></div>
+        <label class="checkline field-wide"><input type="checkbox" id="glConsent" required> <span>개인정보 수집·이용(성명·연락처·국가·상담 내용)에 동의합니다 <em>*</em></span></label>
+        <div class="field-wide"><button class="btn btn-primary" type="submit">국외·글로벌 상담 접수</button></div>
+      </form>
+      <div id="glResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DONATE ================= -->
+<section class="view" id="view-donate" data-view="donate">
+  <div class="wrap page-head">
+    <span class="eyebrow">후원하기 (일시 · 정기 후원)</span>
+    <h2 data-i18n="donate.title">소상공인일자리지원센터 후원하기</h2>
+    <p>센터의 무료 사전 직무·안전 교육(STEP 1)과 전국 일자리 매칭 운영을 응원해 주세요. 후원금은 교육·상담 운영에 사용하며, 입금 확인 후 감사 표시와 함께 관리자 대장에 기록됩니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="mp-grid">
+      <div class="panel" style="margin-top:0">
+        <h3>후원 신청</h3>
+        <div class="match-tags" id="donateAmtBtns"></div>
+        <form id="donateForm" class="form-grid" style="margin-top:10px" autocomplete="off">
+          <div class="field"><label>후원 구분</label><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="checkline"><input type="radio" name="dnType" value="일시 후원" checked> 일시 후원</label><label class="checkline"><input type="radio" name="dnType" value="정기 후원(CMS)"> 정기 후원(CMS 자동이체 안내)</label></div></div>
+          <div class="field"><label for="dnAmount">후원 금액 (원) <em>*</em></label><input id="dnAmount" type="number" min="1000" step="1000" value="30000" required></div>
+          <div class="field"><label for="dnName">성명 / 단체명 <em>*</em></label><input id="dnName" type="text" required></div>
+          <div class="field"><label for="dnPhone">연락처 <em>*</em></label><input id="dnPhone" type="tel" required></div>
+          <div class="field"><label for="dnAnon">공개 여부</label><select id="dnAnon"><option value="실명 공개">실명 공개 (감사 명단 표시 동의)</option><option value="익명">익명 (이름 비공개)</option></select></div>
+          <div class="field field-wide"><label for="dnMsg">응원 메시지 (선택)</label><textarea id="dnMsg" rows="2" placeholder="센터와 현장 인력에게 전할 한마디"></textarea></div>
+          <label class="checkline field-wide"><input type="checkbox" id="dnConsent" required> <span>개인정보 수집·이용(성명·연락처·금액·메시지)에 동의합니다 <em>*</em></span></label>
+          <div class="field-wide"><button class="btn btn-primary" type="submit">후원 신청 접수 (접수번호 발급)</button></div>
+        </form>
+        <div id="dnResult"></div>
+      </div>
+      <div class="panel" style="margin-top:0">
+        <h3>입금 계좌</h3>
+        <div data-account-donate></div>
+        <p class="form-hint" style="margin-top:8px">입금자명은 신청자 성함으로 해 주세요. 입금 후 010-8431-5550으로 알려 주시면 관리자가 입금을 확인합니다.</p>
+        <div class="legal-box"><strong>법적·세무 고지</strong><p>기부금영수증 발급 가능 여부는 지정기부금단체 등 관련 법령 등록 여부에 따라 달라지므로, 입금 전 센터(010-8431-5550)로 확인해 주세요. 후원금은 센터 서비스(무료 교육·상담 운영)에 사용하며, 후원자 명단은 확인된 분만 표시하고 가짜 후원자·누적 후원금을 만들지 않습니다.</p></div>
+        <h4 style="font-size:14px;margin:12px 0 4px">한국JJ · 긍정의 뉴스 정기후원 바로가기</h4>
+        <p class="form-hint">※ 아래는 한국JJ인재개발진흥원·긍정의 뉴스의 별도 후원 창구입니다(센터 후원과 계좌·용도가 다릅니다).</p>
+        <div class="match-actions"><a class="btn btn-sm btn-outline" href="https://news.w-love.co.kr/info/support" target="_blank" rel="noopener">긍정의 뉴스 후원 안내 ↗</a><a class="btn btn-sm btn-outline" href="https://docs.google.com/forms/d/e/1FAIpQLSdWSBpGO2FpjC2Hk8kSNuRX0OVmdT3SOahKxVAvIgPHjB4DZA/viewform" target="_blank" rel="noopener">긍정의 뉴스 CMS 정기후원 신청 폼 ↗</a></div>
+      </div>
+    </div>
+    <div class="panel"><h3>확인된 후원자 감사 명단</h3><div id="donorThanksList"></div></div>
+  </div>
+</section>
+
+<!-- ================= RESOURCES ================= -->
+<section class="view" id="view-resources" data-view="resources">
+  <div class="wrap page-head">
+    <span class="eyebrow">자료실 (Resource Center)</span>
+    <h2 data-i18n="res.title">자료실 — 필수 서류 · 주의사항 · 교육 교재</h2>
+    <p>구직자·구인처가 현장 투입 전에 꼭 확인해야 할 서류, 주의사항, 교육 교재, 국외 안내, 법령·요금표를 모았습니다. 각 자료는 <strong>내용 보기 + 인쇄/PDF 저장 + 텍스트·HTML 파일 다운로드</strong>가 됩니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="match-tags" id="resCatChips" style="margin-bottom:10px"></div>
+    <div class="course-grid" id="resList"></div>
+    <div id="resPrintArea" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px"></div>
+    <div class="legal-box"><strong>법적 고지</strong><p>내장 양식·자료는 참고용 표준 안내이며, 실제 계약 시 고용노동부·관할 행정청의 최신 법정 서식과 공제 내용을 확인해야 합니다. 2026년 최저임금·법정 요금표 공시본과 STEP 1 교육 교재는 관리자 공시(wageConfig) 및 교육 모듈과 실시간으로 연동됩니다.</p></div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="view" id="view-about" data-view="about">
+  <div class="wrap page-head">
+    <span class="eyebrow">센터 소개 (About)</span>
+    <h2 data-i18n="about.title">소상공인일자리지원센터</h2>
+    <p>소상공인과 구직자를 빠르게 잇는 투명한 전국 일자리 플랫폼 — 구미 본부에서 전국 17개 시·도를 지원합니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="mp-grid">
+      <div class="panel" style="margin-top:0">
+        <h3>설립 취지 · 비전</h3>
+        <p style="font-size:14.5px;color:var(--ink-2);margin-top:6px">주방보조·파출·청소·병원동행·돌봄·행사·농사일·건설일용처럼 현장에서 바로 사람이 필요한 일자리를, 조건만 넣으면 <strong>자동 매칭 점수</strong>로 연결합니다. 현장 투입 전 <strong>무료 사전 직무·안전 교육(STEP 1)을 필수</strong>로 하고, <strong>법정 요금 상한을 투명하게 공시</strong>하며, <strong>사전충전 예치금·신뢰 점수제</strong>로 미납과 무단 결근 걱정을 줄이는 것이 센터의 원칙입니다.</p>
+        <h4 style="margin:14px 0 6px;font-size:15px">3단계 신뢰 원칙</h4>
+        <ol class="plain-list ordered">
+          <li><strong>현장교육 필수</strong> — STEP 1 사전 직무·안전 교육 4코스 이수 확인증(자체 교육 확인 문서, 법정 의무교육·국가공인 자격증 대체 아님)</li>
+          <li><strong>법정 요금 투명 공시</strong> — 최저임금·직업소개요금 고시 상한과 16개 분야별 적용 요율(예시)을 홈페이지에 상시 공시</li>
+          <li><strong>사전충전·신뢰 점수 관리</strong> — 매칭 확정 시 예치금 자동 차감, 회원 신뢰 점수 자동 기록(부정 기록은 내부 관리용·본인 열람·이의제기 가능)</li>
+        </ol>
+      </div>
+      <div class="panel" style="margin-top:0">
+        <h3>대표 · 사업자 정보</h3>
+        <ul class="trust-list">
+          <li><span>상호</span><strong>소상공인일자리지원센터</strong></li>
+          <li><span>대표</span><strong>김영일</strong></li>
+          <li><span>사업자등록번호</span><strong>562-92-02097</strong></li>
+          <li><span>개업일</span><strong>2024-02-29</strong></li>
+          <li><span>소재지</span><strong>경상북도 구미시 여헌로 32-5 1층 (인의동)</strong></li>
+          <li><span>업태 / 종목</span><strong>서비스업 / 직업소개소, 국외직업소개소</strong></li>
+          <li><span>전화·문자</span><strong><a href="tel:01084315550">010-8431-5550</a></strong></li>
+          <li><span>회비·입금계좌</span><strong>NH농협은행 301-3640-7899-61</strong></li>
+          <li><span>유료직업소개소 허가증</span><strong id="aboutLicenseInfo">[허가증 등록 예정 — 서류 업로드 시 즉시 반영]</strong></li>
+        </ul>
+        <div class="match-actions">
+          <button class="btn btn-sm btn-primary" type="button" data-open-modal="bizModal">공개용 사업자등록증 크게 보기</button>
+          <a class="btn btn-sm btn-outline" href="#info">오시는 길·FAQ</a>
+        </div>
+      </div>
+      <div class="panel mp-wide" style="margin-top:0">
+        <h3>오시는 길 · 운영 안내</h3>
+        <p style="font-size:14px;color:var(--ink-2);margin-top:4px"><strong>주소</strong> 경상북도 구미시 여헌로 32-5 1층 (인의동) · <strong>전화·문자</strong> <a href="tel:01084315550">010-8431-5550</a> · <strong>계좌</strong> NH농협은행 301-3640-7899-61</p>
+        <p class="form-hint" style="margin-top:6px">※ 상담은 전화·문자·홈페이지 신청서로 접수합니다. 사업자등록증에는 부가가치세 면세사업자로 표기되어 있습니다. 방문 전 전화로 일정을 확인해 주세요.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>법적 고지</h3>
+      <ul class="plain-list">
+        <li>국외 유료직업소개는 직업안정법상 국외 유료직업소개사업 등록(허가) 및 상대국 법령·비자 절차 준수가 필수입니다. 무허가 알선·불법 취업 알선 금지.</li>
+        <li>직업소개요금은 고용노동부 고시 제2017-22호 상한(구인 30%·건설일용 10%·구직 1% 이하, 구직자 사전 서면계약 필수, 회원제 월회비 86,270원 이하)을 넘지 않습니다.</li>
+        <li>이 홈페이지의 매칭 목록은 샘플 데이터이며, 민간자격은 국가공인 자격이 아닙니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BOARD (공지·FAQ·1:1문의) ================= -->
+<section class="view" id="view-board" data-view="board">
+  <div class="wrap page-head">
+    <span class="eyebrow">공지사항 · 자주 묻는 질문 · 1:1 문의</span>
+    <h2 data-i18n="board.title">공지사항 · 자주 묻는 질문 · 1:1 문의</h2>
+    <p>공지사항은 관리자가 등록·고정·수정하면 즉시 반영됩니다. 1:1 문의는 접수번호가 발급되고, 관리자 답변 후 <strong>답변 완료</strong> 상태로 이 화면에서 바로 확인됩니다.</p>
+  </div>
+  <div class="wrap">
+    <div class="panel" style="margin-top:0">
+      <div class="panel-head"><h3>📢 공지사항</h3><input id="noticeSearch" placeholder="공지 검색" style="max-width:220px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px"></div>
+      <div class="match-tags" id="noticeCatChips">
+        <button class="btn btn-sm btn-outline" type="button" data-ncat="전체">전체</button>
+        <button class="btn btn-sm btn-outline" type="button" data-ncat="공지">공지</button>
+        <button class="btn btn-sm btn-outline" type="button" data-ncat="요금표 개정">요금표 개정</button>
+        <button class="btn btn-sm btn-outline" type="button" data-ncat="교육 안내">교육 안내</button>
+        <button class="btn btn-sm btn-outline" type="button" data-ncat="지사·지부">지사·지부</button>
+        <button class="btn btn-sm btn-outline" type="button" data-ncat="이벤트">이벤트</button>
+      </div>
+      <div class="mini-list" id="noticeList" style="margin-top:8px"></div>
+    </div>
+    <div class="info-grid" style="margin-top:14px">
+      <div class="panel" style="margin-top:0">
+        <h3>❓ 자주 묻는 질문 (FAQ)</h3>
+        <div class="faq-list" id="boardFaq"></div>
+      </div>
+      <div class="panel" style="margin-top:0">
+        <h3>✉️ 1:1 문의 접수</h3>
+        <form id="inqForm" class="form-grid" autocomplete="off" style="grid-template-columns:minmax(0,1fr)">
+          <div class="field"><label for="inqName">작성자 성함 <em>*</em></label><input id="inqName" type="text" required></div>
+          <div class="field"><label for="inqPhone">연락처 <em>*</em></label><input id="inqPhone" type="tel" required></div>
+          <div class="field"><label for="inqCategory">분류</label><select id="inqCategory"><option>구직</option><option>구인</option><option>요금·결제</option><option>사전충전·환불</option><option>현장교육</option><option>자격과정</option><option>지사·지부</option><option>신뢰 점수</option><option>기타</option></select></div>
+          <div class="field"><label for="inqTitle">제목 <em>*</em></label><input id="inqTitle" type="text" required></div>
+          <div class="field"><label for="inqBody">내용 <em>*</em></label><textarea id="inqBody" rows="4" required></textarea></div>
+          <label class="checkline"><input type="checkbox" id="inqSecret"> 비밀글 (작성자 본인·관리자만 열람)</label>
+          <div><button class="btn btn-primary" type="submit">문의 접수</button></div>
+        </form>
+        <div id="inqResult"></div>
+      </div>
+    </div>
+    <div class="panel"><h3>📋 문의 게시판 (답변 상태 확인)</h3><div id="inqList"></div></div>
+  </div>
+</section>
+
+<!-- ================= MYPAGE ================= -->
+<section class="view" id="view-mypage" data-view="mypage">
+  <div class="wrap page-head">
+    <span class="eyebrow">마이페이지</span>
+    <h2>내 회원 대시보드</h2>
+    <p id="mypageDemoNote"></p>
+  </div>
+  <div class="wrap" id="mypageWrap"></div>
+</section>
+
+<!-- ================= ADMIN ================= -->
+<section class="view" id="view-admin" data-view="admin">
+  <div class="wrap page-head">
+    <span class="eyebrow">관리자 페이지 (Admin Dashboard)</span>
+    <h2>소상공인일자리지원센터 관리자</h2>
+    <p class="admin-warn">⚠ <strong>미리보기(데모) 모드</strong> — 실서버 배포 시 반드시 서버 인증 · 권한(RBAC) · HTTPS · 감사 로그 적용 필수. 지금 이 화면은 브라우저에 저장된 데모 데이터만 보여 줍니다.</p>
+    <div class="admin-bar">
+      <span class="tag tag-navy">원장님 / 김영일 대표님 전용</span>
+      <div class="admin-bar-actions">
+        <button class="btn btn-sm btn-outline" type="button" id="adminSeedBtn">데모 샘플 데이터 불러오기</button>
+        <button class="btn btn-sm btn-ghost" type="button" id="adminResetBtn">데모 데이터 초기화</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap admin-wrap">
+    <nav class="admin-tabs" id="adminTabs" aria-label="관리자 메뉴">
+      <button type="button" class="admin-tab active" data-atab="dash">① 종합 현황</button>
+      <button type="button" class="admin-tab" data-atab="members">② 회원·구직/구인 관리</button>
+      <button type="button" class="admin-tab" data-atab="scores">③ 회원 신뢰 점수·평가</button>
+      <button type="button" class="admin-tab" data-atab="matches">④ 매칭 관리 보드</button>
+      <button type="button" class="admin-tab" data-atab="edu">⑤ 교육·이수확인증 대장</button>
+      <button type="button" class="admin-tab" data-atab="pay">⑥ 결제·수수료 정산</button>
+      <button type="button" class="admin-tab" data-atab="dues">⑦ 미납·회비·예치금·문자센터</button>
+      <button type="button" class="admin-tab" data-atab="branch">⑧ 지사·지부·글로벌</button>
+      <button type="button" class="admin-tab" data-atab="notices">⑨ 공지사항</button>
+      <button type="button" class="admin-tab" data-atab="inquiries">⑩ 1:1 문의응답</button>
+      <button type="button" class="admin-tab" data-atab="wage">⑪ 임금·요금·수수료율 공시</button>
+      <button type="button" class="admin-tab" data-atab="site">⑫ 사이트·허가증·데이터</button>
+      <button type="button" class="admin-tab" data-atab="broadcast">⑬ 방송·영상(LIVE) 관리</button>
+      <button type="button" class="admin-tab" data-atab="resources">⑭ 자료실 관리</button>
+      <button type="button" class="admin-tab" data-atab="banners">⑮ 배너광고 관리</button>
+      <button type="button" class="admin-tab" data-atab="donations">⑯ 후원 관리</button>
+    </nav>
+    <div id="adminContent"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <strong>소상공인일자리지원센터</strong>
+      <p>상호 소상공인일자리지원센터 · 대표 김영일 · 사업자등록번호 562-92-02097 (개업 2024-02-29)</p>
+      <p>경상북도 구미시 여헌로 32-5 1층 (인의동) · 업태 서비스업 · 종목 직업소개소, 국외직업소개소</p>
+      <p>전화·문자 <a href="tel:01084315550">010-8431-5550</a> · 회비·기존 공지 계좌 NH농협은행 301-3640-7899-61 · 후원·입금 계좌 NH농협은행 312-0120-5128-21 (예금주 확인 중 — 입금 전 010-8431-5550 확인)</p>
+      <p>유료직업소개소 허가증: <span class="license-slot" data-license-slot>[허가증 등록 예정 — 서류 업로드 시 즉시 반영]</span></p>
+      <p class="footer-fine">국외 유료직업소개는 직업안정법상 국외 유료직업소개사업 등록(허가) 및 상대국 법령·비자 절차 준수가 필수입니다. 무허가 알선·불법 취업 알선 금지. · 국외 유료직업소개소 허가증 등록 예정.</p>
+      <p class="footer-fine">기존 구글 폼으로 접수하신 분은 관리자에서 통합 관리(백업 링크): <a href="https://docs.google.com/forms/d/e/1FAIpQLSfu9SEjDOJL8T1pJ88jYSn_BjGuLu3r_E42np07q1FvKBWnpg/viewform" target="_blank" rel="noopener">구직 폼</a> · <a href="https://docs.google.com/forms/d/e/1FAIpQLSej09VnzgudQwP3M4iFwzgnJ73RBrGaCGASFEApHfkUi8rzuQ/viewform" target="_blank" rel="noopener">구인 폼</a></p>
+      <p class="footer-fine" data-i18n="footer.fine">이 사이트의 매칭 목록은 프로그램 동작 확인용 샘플 데이터이며 실제 접수 정보가 아닙니다. 상담은 전화·문자·구글 폼으로 진행합니다.</p>
+    </div>
+    <div class="footer-links">
+      <h4>이용 안내</h4>
+      <a href="#match">전국 바로매칭</a>
+      <a href="#apply">구인·구직 신청</a>
+      <a href="#fees">요금표·법정 수수료</a>
+      <a href="#pay">결제·정산</a>
+      <a href="#edu">온라인 교육센터</a>
+      <a href="#branch">지사·지부 가입</a>
+      <a href="#global">국외·글로벌 사업</a>
+      <a href="#resources">자료실 (서류·교재)</a>
+      <a href="#about">센터 소개</a>
+      <a href="#board">공지사항·1:1 문의</a>
+      <a href="#donate">후원하기 (일시·정기)</a>
+    </div>
+    <div class="footer-links">
+      <h4>센터 · 관리</h4>
+      <a href="#mypage">마이페이지</a>
+      <a href="#admin">관리자 페이지</a>
+      <button class="linklike" type="button" data-open-modal="adInquiryModal">배너광고 문의</button>
+      <a href="https://한국jj인재개발진흥원.com" target="_blank" rel="noopener">한국JJ인재개발진흥원 ↗</a>
+      <a href="https://news.w-love.co.kr" target="_blank" rel="noopener">긍정의 뉴스 ↗</a>
+      <a href="https://dangttuk.kr" target="_blank" rel="noopener">당뚝마을 ↗</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">© <span id="footerYear"></span> 소상공인일자리지원센터. 모든 안내는 법령(고용노동부 고시 제2017-22호 등)과 실제 계약 기준을 따릅니다.</div>
+</footer>
+
+<!-- 모바일 하단 CTA -->
+<nav class="mobile-cta" aria-label="빠른 메뉴">
+  <a href="tel:01084315550"><span aria-hidden="true">☎</span>전화</a>
+  <a href="#match"><span aria-hidden="true">⇄</span>바로매칭</a>
+  <a href="#apply" data-opentab="seeker" class="cta-primary">구직신청</a>
+  <a href="#apply" data-opentab="employer">구인신청</a>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/match.js"></script>
+<script src="js/forms.js"></script>
+<script src="js/edu.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
