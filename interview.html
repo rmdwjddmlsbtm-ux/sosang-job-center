@@ -58,51 +58,44 @@
     </div>
   </div>
 
-  <div class="iv-card">
-    <p class="iv-note" style="margin:0">
-      <strong>🔒 안전한 3자 중개 면담 원칙 (Agency-Moderated Interview):</strong> 모든 면담은 <strong>소상공인일자리지원센터 담당자 입회하에 진행</strong>됩니다. 면담 중 개인 연락처·계좌번호 교환 및 센터 외 직거래 약정은 금지되며, 최종 근로계약·소개요금 약정은 센터를 통해 서면으로 체결합니다.
+  <!-- 1. 초간단 원클릭 화상면담 입장 -->
+  <section class="iv-card" style="text-align:center;padding:28px 20px">
+    <h2 style="font-size:22px;margin-bottom:8px">🎥 화상방 바로 입장</h2>
+    <p style="font-size:15px;color:#334155;margin:0 0 18px;line-height:1.6">
+      구인자 · 구직자 · 센터 담당자가 <strong>버튼 한 번</strong>으로 바로 만납니다.<br>
+      <span style="font-size:13px;color:#64748b">방 번호를 따로 안 쳐도 바로 연결돼요.</span>
     </p>
-    <p class="iv-warn">
-      <strong>안내:</strong> 무료 Jitsi 서버(<code>meet.jit.si</code>) 정책상 <strong>최초 방을 여는 호스트(센터 담당자) 1명은 Google/GitHub 등 로그인 확인</strong>이 필요할 수 있습니다. 구직자·구인자는 호스트 입장 후 별도 가입 없이 바로 들어올 수 있습니다.
-    </p>
-  </div>
-
-  <!-- 1. 무료 Jitsi 내장 면담실 -->
-  <section class="iv-card">
-    <h2>① 무료 내장 화상면담실 (Jitsi Meet)</h2>
-    <div class="iv-grid">
-      <div class="iv-field">
-        <label for="ivName">내 표시 이름 (Display Name)</label>
-        <input id="ivName" placeholder="예: [센터] 조영덕 / [구직자] 홍길동 / [구인처] Seoul Kitchen">
-      </div>
-      <div class="iv-field">
-        <label for="ivRoom">비공개 방 코드 (Room Code)</label>
-        <input id="ivRoom" placeholder="예: SJ-2026-AB12CD (센터에서 안내받은 코드)">
-      </div>
+    <button type="button" class="iv-btn dark" id="ivQuickBtn" style="font-size:19px;padding:16px 34px;border-radius:14px;box-shadow:0 6px 18px rgba(18,53,36,.25)">
+      🎥 화상방 바로 입장
+    </button>
+    <div style="margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
+      <button type="button" class="iv-btn light" id="ivGenBtn" style="font-size:13px;padding:7px 12px">🔗 새 전용 방 링크 복사</button>
+      <a id="ivPopLink" class="iv-btn light" href="#" target="_blank" rel="noopener" style="display:none;font-size:13px;padding:7px 12px">↗ 큰 화면으로 열기</a>
     </div>
-    <div class="iv-row">
-      <button type="button" class="iv-btn dark" id="ivGenBtn">🔑 새 비공개 방 만들기</button>
-      <button type="button" class="iv-btn" id="ivJoinBtn">🎥 이 화면에서 면담 시작</button>
-      <a id="ivPopLink" class="iv-btn light" href="#" target="_blank" rel="noopener" style="display:none">↗ 새 창으로 크게 열기</a>
-    </div>
-    <div id="ivShare" class="iv-share">
-      <strong>📩 공유용 면담 초대 링크</strong> (구인자·구직자 양쪽에 이 링크를 보내세요):<br>
+    <input id="ivName" type="hidden" value="참여자">
+    <input id="ivRoom" type="hidden" value="MAIN">
+    <div id="ivShare" class="iv-share" style="text-align:left">
+      <strong>📩 상대방에게 이 링크만 보내시면 바로 같은 방으로 들어옵니다:</strong><br>
       <span id="ivShareUrl"></span><br>
       <button type="button" class="iv-btn light" id="ivCopyBtn" style="margin-top:8px;padding:6px 12px;font-size:13px">링크 복사</button>
     </div>
-    <div id="ivStage" class="iv-stage">
+    <div id="ivStage" class="iv-stage" style="text-align:left">
       <div class="iv-stage-bar">
-        <span>🟢 실시간 화상면담 연결 중 · 방 코드: <strong id="ivStageRoom"></strong></span>
+        <span>🟢 화상면담 연결 중 (<strong id="ivStageRoom"></strong>)</span>
         <button type="button" class="iv-btn light" id="ivLeaveBtn" style="padding:5px 11px;font-size:12.5px">종료 / 나가기</button>
       </div>
       <iframe id="ivFrame" allow="camera; microphone; fullscreen; display-capture; autoplay" title="실시간 화상면담"></iframe>
     </div>
+    <p style="font-size:12.5px;color:#64748b;margin:14px 0 0;line-height:1.5">
+      ※ 모든 면담은 소상공인일자리지원센터(<code>010-8431-5550</code>) 참관 · 직거래 금지.<br>
+      무료 Jitsi 서버 정책상 <strong>최초 방 개설자 1명</strong>은 로그인 확인이 필요할 수 있어요.
+    </p>
   </section>
 
-  <!-- 2. Google Meet / Zoom 링크 입장 겸용 -->
-  <section class="iv-card">
-    <h2>② Google Meet · Zoom 링크로 입장 (겸용)</h2>
-    <p style="font-size:14px;color:#475569;margin:0 0 10px">센터에서 발송한 <strong>Google Meet</strong> 또는 <strong>Zoom</strong> 회의 링크가 있다면 아래에 붙여 넣어 바로 입장하세요.</p>
+  <!-- 2. Google Meet / Zoom 링크 입장 겸용 (접이식) -->
+  <details class="iv-card">
+    <summary style="cursor:pointer;font-size:17px;font-weight:700;color:#0f172a">② Google Meet · Zoom 링크로 입장하기 (눌러서 펼치기)</summary>
+    <p style="font-size:14px;color:#475569;margin:12px 0 10px">센터에서 발송한 <strong>Google Meet</strong> 또는 <strong>Zoom</strong> 회의 링크가 있다면 아래에 붙여 넣어 바로 입장하세요.</p>
     <div class="iv-field">
       <label for="ivExtUrl">회의 링크 (meet.google.com / zoom.us)</label>
       <input id="ivExtUrl" placeholder="예: https://meet.google.com/abc-defg-hij">
@@ -112,7 +105,7 @@
       <a class="iv-btn light" href="mailto:jyd36407899@hanmail.net?subject=%5B%ED%99%94%EC%83%81%EB%A9%B4%EB%8B%B4%20%EC%98%88%EC%95%BD%20%EC%9A%94%EC%B2%AD%5D">✉️ 면담 일정 예약 요청(메일)</a>
     </div>
     <p id="ivExtMsg" style="font-size:13px;color:#b91c1c;margin:8px 0 0;display:none"></p>
-  </section>
+  </details>
 
   <!-- 3. 면담 상담일지 & 관 보고용 실적 누적 대장 -->
   <section class="iv-card" id="counsel-log">
@@ -243,9 +236,14 @@ function openJitsi(){
 document.getElementById('ivGenBtn').addEventListener('click', ()=>{
   const c = genCode();
   document.getElementById('ivRoom').value = c;
-  showShare(c);
+  document.getElementById('lgRoom').value = c;
+  const u = showShare(c);
+  if(navigator.clipboard) navigator.clipboard.writeText(u).catch(()=>{});
 });
-document.getElementById('ivJoinBtn').addEventListener('click', openJitsi);
+document.getElementById('ivQuickBtn').addEventListener('click', ()=>{
+  openJitsi();
+  document.getElementById('lgRoom').value = document.getElementById('ivRoom').value;
+});
 document.getElementById('ivLeaveBtn').addEventListener('click', ()=>{
   document.getElementById('ivFrame').src = 'about:blank';
   document.getElementById('ivStage').style.display = 'none';
@@ -313,12 +311,6 @@ window.delLog = function(id){
   saveLogs(loadLogs().filter(x=>x.id!==id));
   renderLogs();
 };
-document.getElementById('ivGenBtn').addEventListener('click', ()=>{
-  document.getElementById('lgRoom').value = document.getElementById('ivRoom').value;
-});
-document.getElementById('ivJoinBtn').addEventListener('click', ()=>{
-  document.getElementById('lgRoom').value = document.getElementById('ivRoom').value;
-});
 document.getElementById('logForm').addEventListener('submit', e=>{
   e.preventDefault();
   const v = id => (document.getElementById(id).value||'').trim();
