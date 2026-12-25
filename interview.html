@@ -28,7 +28,20 @@
   .iv-stage-bar{background:#0f172a;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
   .iv-stage iframe{width:100%;height:560px;border:0;background:#0f172a;display:block}
   .iv-share{display:none;margin-top:12px;background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.6;word-break:break-all}
+  .iv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+  .iv-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+  .iv-stat b{display:block;font-size:22px;color:#1e40af;margin-top:2px}
+  .iv-stat span{font-size:12.5px;color:#475569;font-weight:600}
+  .iv-tbl-wrap{overflow-x:auto;margin-top:12px}
+  table.iv-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+  table.iv-tbl th,table.iv-tbl td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:left;vertical-align:top}
+  table.iv-tbl th{background:#f1f5f9;font-weight:700;color:#0f172a;white-space:nowrap}
+  .iv-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:#e0f2fe;color:#0369a1}
+  .iv-badge.ok{background:#dcfce7;color:#166534}
+  .iv-badge.wait{background:#fef3c7;color:#92400e}
+  .iv-badge.no{background:#fee2e2;color:#991b1b}
   .iv-foot{text-align:center;color:#64748b;font-size:13px;margin-top:26px;line-height:1.6}
+  @media print{.iv-hero,.iv-noprint,.iv-stage{display:none!important}body{background:#fff!important}.iv-card{border:0;box-shadow:none;padding:0}}
   @media (max-width:640px){.iv-stage iframe{height:440px}}
 </style>
 </head>
@@ -101,6 +114,94 @@
     <p id="ivExtMsg" style="font-size:13px;color:#b91c1c;margin:8px 0 0;display:none"></p>
   </section>
 
+  <!-- 3. 면담 상담일지 & 관 보고용 실적 누적 대장 -->
+  <section class="iv-card" id="counsel-log">
+    <h2>③ 면담 상담일지 작성 · 관 보고용 실적 누적 대장</h2>
+    <p class="iv-note iv-noprint" style="margin:0 0 12px">
+      직업안정법 시행규칙(별지 제18호 구직접수·직업소개대장, 별지 제35호 분기별 국외 송출실적 보고) 제출에 맞춰 면담 즉시 상담일지를 저장·누적합니다.<br>
+      <em>※ 서버 DB가 없는 정적 홈페이지 특성상 현재 브라우저(이 기기)에만 안전하게 누적됩니다. 분기 마감·기기 교체 전 반드시 <strong>「관 보고용 CSV 다운로드」</strong>로 백업하세요.</em>
+    </p>
+    <div class="iv-stats">
+      <div class="iv-stat"><span>누적 상담</span><b id="stTotal">0</b></div>
+      <div class="iv-stat"><span>채용 확정</span><b id="stHired">0</b></div>
+      <div class="iv-stat"><span>국내 건수</span><b id="stDom">0</b></div>
+      <div class="iv-stat"><span>국외(해외)</span><b id="stOvs">0</b></div>
+    </div>
+    <form id="logForm" class="iv-noprint">
+      <div class="iv-grid">
+        <div class="iv-field">
+          <label for="lgDate">면담 일자 *</label>
+          <input id="lgDate" type="date" required>
+        </div>
+        <div class="iv-field">
+          <label for="lgScope">구분 *</label>
+          <select id="lgScope">
+            <option value="국내">국내</option>
+            <option value="국외">국외(해외)</option>
+          </select>
+        </div>
+        <div class="iv-field">
+          <label for="lgRoom">방 코드 (자동연동)</label>
+          <input id="lgRoom" placeholder="예: SJ-2026-ABCD">
+        </div>
+        <div class="iv-field">
+          <label for="lgEmployer">구인처 · 국가/지역 *</label>
+          <input id="lgEmployer" required placeholder="예: 호주 시드니 Seoul Kitchen">
+        </div>
+        <div class="iv-field">
+          <label for="lgSeeker">구직자 성명 *</label>
+          <input id="lgSeeker" required placeholder="예: 홍길동">
+        </div>
+        <div class="iv-field">
+          <label for="lgRole">직종 *</label>
+          <input id="lgRole" required placeholder="예: 한식 조리사 / 주방보조">
+        </div>
+        <div class="iv-field">
+          <label for="lgPay">임금 · 근로조건</label>
+          <input id="lgPay" placeholder="예: 월 320만 원 / AUD 75,000/yr">
+        </div>
+        <div class="iv-field">
+          <label for="lgResult">면담 결과 *</label>
+          <select id="lgResult">
+            <option value="진행중">진행중 (검토/2차 면담)</option>
+            <option value="채용확정">채용확정 (근로계약 진행)</option>
+            <option value="보류">보류</option>
+            <option value="탈락">탈락/철회</option>
+          </select>
+        </div>
+        <div class="iv-field">
+          <label for="lgContract">소개요금 약정서(3부)</label>
+          <select id="lgContract">
+            <option value="작성예정">작성 예정</option>
+            <option value="작성완료">작성 완료</option>
+            <option value="해당없음">해당 없음</option>
+          </select>
+        </div>
+        <div class="iv-field">
+          <label for="lgAgent">담당 상담사</label>
+          <input id="lgAgent" placeholder="예: 조영덕" value="조영덕">
+        </div>
+        <div class="iv-field" style="grid-column:1 / -1">
+          <label for="lgMemo">상담 내용 요약 (주요 협의·비자·숙식·유의사항)</label>
+          <textarea id="lgMemo" rows="3" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;font-size:14px" placeholder="면담 중 확인된 경력, 비자/근로조건, 다음 일정 등을 입력하세요."></textarea>
+        </div>
+      </div>
+      <div class="iv-row">
+        <button type="submit" class="iv-btn dark">💾 상담일지 저장·실적 누적</button>
+        <button type="button" class="iv-btn" id="lgCsvBtn">📥 관 보고용 CSV 다운로드 (엑셀)</button>
+        <button type="button" class="iv-btn light" onclick="window.print()">🖨️ A4 인쇄 / PDF 저장</button>
+      </div>
+    </form>
+    <div class="iv-tbl-wrap">
+      <table class="iv-tbl" id="lgTable">
+        <thead>
+          <tr><th>일자</th><th>분기</th><th>구분</th><th>구인처</th><th>구직자</th><th>직종</th><th>결과</th><th>약정서</th><th>담당</th><th class="iv-noprint">관리</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
   <div class="iv-foot">
     소상공인일자리지원센터 · 사업자등록번호 562-92-02097 · 경상북도 구미시 여헌로 32-5 1층 · 문의 010-8431-5550<br>
     <a href="index.html">홈페이지</a> · <a href="overseas-guide.html">해외 구인등록·세계 연결처</a> · <a href="https://한국jj인재개발진흥원.com" target="_blank" rel="noopener">한국JJ인재개발진흥원</a> · <a href="https://dangttuk.kr" target="_blank" rel="noopener">당뚝마을</a> · <a href="https://news.w-love.co.kr" target="_blank" rel="noopener">긍정의 뉴스</a>
@@ -171,8 +272,87 @@ const sp = new URLSearchParams(location.search);
 if(sp.get('room')){
   const c = cleanRoom(sp.get('room'));
   document.getElementById('ivRoom').value = c;
+  document.getElementById('lgRoom').value = c;
   showShare(c);
 }
+
+// === 상담일지 & 실적 누적 대장 (localStorage) ===
+const LOG_KEY = 'sj_counsel_logs_v1';
+document.getElementById('lgDate').value = new Date().toISOString().slice(0,10);
+function getQuarter(d){
+  if(!d || d.length < 7) return '';
+  const y = d.slice(0,4), m = parseInt(d.slice(5,7),10);
+  return y + '-Q' + (Math.ceil(m/3));
+}
+function loadLogs(){
+  try{ return JSON.parse(localStorage.getItem(LOG_KEY)||'[]'); }catch(e){ return []; }
+}
+function saveLogs(arr){ localStorage.setItem(LOG_KEY, JSON.stringify(arr)); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderLogs(){
+  const arr = loadLogs().sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  document.getElementById('stTotal').textContent = arr.length;
+  document.getElementById('stHired').textContent = arr.filter(x=>x.result==='채용확정').length;
+  document.getElementById('stDom').textContent = arr.filter(x=>x.scope==='국내').length;
+  document.getElementById('stOvs').textContent = arr.filter(x=>x.scope==='국외').length;
+  const tb = document.querySelector('#lgTable tbody');
+  tb.innerHTML = arr.map((x,i)=>{
+    const cls = x.result==='채용확정'?'ok':(x.result==='탈락'?'no':'wait');
+    return `<tr>
+      <td>${esc(x.date)}</td><td>${esc(x.quarter)}</td><td>${esc(x.scope)}</td>
+      <td><strong>${esc(x.employer)}</strong><br><span style="color:#64748b;font-size:12px">${esc(x.pay)}</span></td>
+      <td>${esc(x.seeker)}</td><td>${esc(x.role)}</td>
+      <td><span class="iv-badge ${cls}">${esc(x.result)}</span></td>
+      <td>${esc(x.contract)}</td><td>${esc(x.agent)}</td>
+      <td class="iv-noprint"><button type="button" onclick="delLog('${esc(x.id)}')" style="border:0;background:none;color:#b91c1c;cursor:pointer;font-size:12px">삭제</button></td>
+    </tr>${x.memo?`<tr><td colspan="10" style="background:#f8fafc;color:#334155;font-size:12.5px"><strong>상담요약:</strong> ${esc(x.memo)}${x.room?` <span style="color:#64748b">(방: ${esc(x.room)})</span>`:''}</td></tr>`:''}`;
+  }).join('') || '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:18px">저장된 상담일지가 아직 없습니다. 면담 후 위에서 저장해 누적하세요.</td></tr>';
+}
+window.delLog = function(id){
+  if(!confirm('이 상담일지를 삭제할까요?')) return;
+  saveLogs(loadLogs().filter(x=>x.id!==id));
+  renderLogs();
+};
+document.getElementById('ivGenBtn').addEventListener('click', ()=>{
+  document.getElementById('lgRoom').value = document.getElementById('ivRoom').value;
+});
+document.getElementById('ivJoinBtn').addEventListener('click', ()=>{
+  document.getElementById('lgRoom').value = document.getElementById('ivRoom').value;
+});
+document.getElementById('logForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const v = id => (document.getElementById(id).value||'').trim();
+  const date = v('lgDate');
+  const arr = loadLogs();
+  arr.push({
+    id: 'LG-' + Date.now(),
+    date, quarter: getQuarter(date), scope: v('lgScope'), room: v('lgRoom')||v('ivRoom'),
+    employer: v('lgEmployer'), seeker: v('lgSeeker'), role: v('lgRole'), pay: v('lgPay'),
+    result: v('lgResult'), contract: v('lgContract'), agent: v('lgAgent'), memo: v('lgMemo')
+  });
+  saveLogs(arr);
+  renderLogs();
+  document.getElementById('lgEmployer').value='';
+  document.getElementById('lgSeeker').value='';
+  document.getElementById('lgRole').value='';
+  document.getElementById('lgPay').value='';
+  document.getElementById('lgMemo').value='';
+  alert('상담일지가 저장되고 실적에 누적되었습니다.');
+});
+document.getElementById('lgCsvBtn').addEventListener('click', ()=>{
+  const arr = loadLogs();
+  if(!arr.length){ alert('다운로드할 상담일지가 없습니다.'); return; }
+  const cols = ['date','quarter','scope','room','employer','seeker','role','pay','result','contract','agent','memo'];
+  const head = ['면담일자','분기','구분','방코드','구인처·국가','구직자성명','직종','임금·근로조건','면담결과','소개요금약정서','담당상담사','상담내용요약'];
+  const q = s => '"' + String(s||'').replace(/"/g,'""') + '"';
+  const csv = '\uFEFF' + [head.map(q).join(',')].concat(arr.map(x=>cols.map(k=>q(x[k])).join(','))).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '소상공인일자리_상담일지_실적대장_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+});
+renderLogs();
 </script>
 </body>
 </html>
