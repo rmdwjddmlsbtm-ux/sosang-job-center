@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실시간 화상면담실 (Live Video Interview) | 소상공인일자리지원센터</title>
+<meta name="description" content="구인자·구직자·센터 담당자가 실시간으로 만나는 3자 화상면담실. 무료 Jitsi 내장 및 Google Meet·Zoom 링크 입장 겸용.">
+<link rel="stylesheet" href="style.css">
+<style>
+  .iv-wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+  .iv-hero{background:linear-gradient(135deg,#0f172a,#1e40af);color:#fff;border-radius:16px;padding:26px 22px;margin-bottom:20px}
+  .iv-hero h1{font-size:clamp(22px,4vw,29px);margin:6px 0 10px;line-height:1.3}
+  .iv-hero p{margin:0;opacity:.92;line-height:1.6}
+  .iv-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .iv-nav a{display:inline-block;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:600}
+  .iv-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .iv-card h2{margin:0 0 10px;font-size:19px;color:#0f172a}
+  .iv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .iv-field label{display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:5px}
+  .iv-field input,.iv-field select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:10px 11px;font-size:14px}
+  .iv-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .iv-btn{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+  .iv-btn.dark{background:#123524}
+  .iv-btn.light{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1}
+  .iv-note{background:#eff6ff;border-left:4px solid #1d4ed8;padding:12px 14px;border-radius:8px;font-size:13.5px;line-height:1.6;color:#1e293b}
+  .iv-warn{background:#fef3c7;border-left:4px solid #d97706;padding:12px 14px;border-radius:8px;font-size:13.5px;line-height:1.6;color:#78350f;margin-top:10px}
+  .iv-stage{display:none;margin-top:14px;border:2px solid #1d4ed8;border-radius:14px;overflow:hidden;background:#0f172a}
+  .iv-stage-bar{background:#0f172a;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+  .iv-stage iframe{width:100%;height:560px;border:0;background:#0f172a;display:block}
+  .iv-share{display:none;margin-top:12px;background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.6;word-break:break-all}
+  .iv-foot{text-align:center;color:#64748b;font-size:13px;margin-top:26px;line-height:1.6}
+  @media (max-width:640px){.iv-stage iframe{height:440px}}
+</style>
+</head>
+<body style="background:#f1f5f9;margin:0">
+<div class="iv-wrap">
+  <div class="iv-hero">
+    <div style="font-size:13px;font-weight:700;opacity:.9">소상공인일자리지원센터 · LIVE 3-WAY INTERVIEW ROOM</div>
+    <h1>🎥 실시간 화상면담실<br><span style="font-size:.72em;font-weight:500">구인자 · 구직자 · 센터 담당자 3자 면담</span></h1>
+    <p>해외 구인처·국내 사장님과 구직자가 별도 앱 설치 없이 브라우저에서 바로 만나는 화상면담실입니다. 무료 <strong>Jitsi Meet</strong> 내장 방과 <strong>Google Meet · Zoom</strong> 링크 입장을 모두 지원합니다.</p>
+    <div class="iv-nav">
+      <a href="index.html">← 홈으로</a>
+      <a href="overseas-guide.html">🌍 해외 구인등록·세계 연결처</a>
+      <a href="tel:01084315550">📞 센터 예약 문의 010-8431-5550</a>
+    </div>
+  </div>
+
+  <div class="iv-card">
+    <p class="iv-note" style="margin:0">
+      <strong>🔒 안전한 3자 중개 면담 원칙 (Agency-Moderated Interview):</strong> 모든 면담은 <strong>소상공인일자리지원센터 담당자 입회하에 진행</strong>됩니다. 면담 중 개인 연락처·계좌번호 교환 및 센터 외 직거래 약정은 금지되며, 최종 근로계약·소개요금 약정은 센터를 통해 서면으로 체결합니다.
+    </p>
+    <p class="iv-warn">
+      <strong>안내:</strong> 무료 Jitsi 서버(<code>meet.jit.si</code>) 정책상 <strong>최초 방을 여는 호스트(센터 담당자) 1명은 Google/GitHub 등 로그인 확인</strong>이 필요할 수 있습니다. 구직자·구인자는 호스트 입장 후 별도 가입 없이 바로 들어올 수 있습니다.
+    </p>
+  </div>
+
+  <!-- 1. 무료 Jitsi 내장 면담실 -->
+  <section class="iv-card">
+    <h2>① 무료 내장 화상면담실 (Jitsi Meet)</h2>
+    <div class="iv-grid">
+      <div class="iv-field">
+        <label for="ivName">내 표시 이름 (Display Name)</label>
+        <input id="ivName" placeholder="예: [센터] 조영덕 / [구직자] 홍길동 / [구인처] Seoul Kitchen">
+      </div>
+      <div class="iv-field">
+        <label for="ivRoom">비공개 방 코드 (Room Code)</label>
+        <input id="ivRoom" placeholder="예: SJ-2026-AB12CD (센터에서 안내받은 코드)">
+      </div>
+    </div>
+    <div class="iv-row">
+      <button type="button" class="iv-btn dark" id="ivGenBtn">🔑 새 비공개 방 만들기</button>
+      <button type="button" class="iv-btn" id="ivJoinBtn">🎥 이 화면에서 면담 시작</button>
+      <a id="ivPopLink" class="iv-btn light" href="#" target="_blank" rel="noopener" style="display:none">↗ 새 창으로 크게 열기</a>
+    </div>
+    <div id="ivShare" class="iv-share">
+      <strong>📩 공유용 면담 초대 링크</strong> (구인자·구직자 양쪽에 이 링크를 보내세요):<br>
+      <span id="ivShareUrl"></span><br>
+      <button type="button" class="iv-btn light" id="ivCopyBtn" style="margin-top:8px;padding:6px 12px;font-size:13px">링크 복사</button>
+    </div>
+    <div id="ivStage" class="iv-stage">
+      <div class="iv-stage-bar">
+        <span>🟢 실시간 화상면담 연결 중 · 방 코드: <strong id="ivStageRoom"></strong></span>
+        <button type="button" class="iv-btn light" id="ivLeaveBtn" style="padding:5px 11px;font-size:12.5px">종료 / 나가기</button>
+      </div>
+      <iframe id="ivFrame" allow="camera; microphone; fullscreen; display-capture; autoplay" title="실시간 화상면담"></iframe>
+    </div>
+  </section>
+
+  <!-- 2. Google Meet / Zoom 링크 입장 겸용 -->
+  <section class="iv-card">
+    <h2>② Google Meet · Zoom 링크로 입장 (겸용)</h2>
+    <p style="font-size:14px;color:#475569;margin:0 0 10px">센터에서 발송한 <strong>Google Meet</strong> 또는 <strong>Zoom</strong> 회의 링크가 있다면 아래에 붙여 넣어 바로 입장하세요.</p>
+    <div class="iv-field">
+      <label for="ivExtUrl">회의 링크 (meet.google.com / zoom.us)</label>
+      <input id="ivExtUrl" placeholder="예: https://meet.google.com/abc-defg-hij">
+    </div>
+    <div class="iv-row">
+      <button type="button" class="iv-btn" id="ivExtBtn">🔗 해당 화상회의 열기</button>
+      <a class="iv-btn light" href="mailto:jyd36407899@hanmail.net?subject=%5B%ED%99%94%EC%83%81%EB%A9%B4%EB%8B%B4%20%EC%98%88%EC%95%BD%20%EC%9A%94%EC%B2%AD%5D">✉️ 면담 일정 예약 요청(메일)</a>
+    </div>
+    <p id="ivExtMsg" style="font-size:13px;color:#b91c1c;margin:8px 0 0;display:none"></p>
+  </section>
+
+  <div class="iv-foot">
+    소상공인일자리지원센터 · 사업자등록번호 562-92-02097 · 경상북도 구미시 여헌로 32-5 1층 · 문의 010-8431-5550<br>
+    <a href="index.html">홈페이지</a> · <a href="overseas-guide.html">해외 구인등록·세계 연결처</a> · <a href="https://한국jj인재개발진흥원.com" target="_blank" rel="noopener">한국JJ인재개발진흥원</a> · <a href="https://dangttuk.kr" target="_blank" rel="noopener">당뚝마을</a> · <a href="https://news.w-love.co.kr" target="_blank" rel="noopener">긍정의 뉴스</a>
+  </div>
+</div>
+
+<script>
+function cleanRoom(s){
+  return (s||'').trim().replace(/[^a-zA-Z0-9가-힣_-]/g,'').slice(0,48);
+}
+function genCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = 'SJ-';
+  for(let i=0;i<4;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  out += '-';
+  for(let i=0;i<4;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function showShare(code){
+  const u = location.origin + location.pathname + '?room=' + encodeURIComponent(code);
+  document.getElementById('ivShareUrl').textContent = u;
+  document.getElementById('ivShare').style.display = 'block';
+  return u;
+}
+function openJitsi(){
+  let code = cleanRoom(document.getElementById('ivRoom').value);
+  if(!code){ code = genCode(); document.getElementById('ivRoom').value = code; }
+  const name = (document.getElementById('ivName').value||'참여자').trim();
+  const roomName = 'SosangJobCenter-' + encodeURIComponent(code);
+  const jUrl = 'https://meet.jit.si/' + roomName + '#userInfo.displayName=' + encodeURIComponent(JSON.stringify(name)) + '&config.prejoinPageEnabled=true';
+  document.getElementById('ivFrame').src = jUrl;
+  document.getElementById('ivStageRoom').textContent = code;
+  document.getElementById('ivStage').style.display = 'block';
+  const pop = document.getElementById('ivPopLink');
+  pop.href = jUrl; pop.style.display = 'inline-block';
+  showShare(code);
+  document.getElementById('ivStage').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+document.getElementById('ivGenBtn').addEventListener('click', ()=>{
+  const c = genCode();
+  document.getElementById('ivRoom').value = c;
+  showShare(c);
+});
+document.getElementById('ivJoinBtn').addEventListener('click', openJitsi);
+document.getElementById('ivLeaveBtn').addEventListener('click', ()=>{
+  document.getElementById('ivFrame').src = 'about:blank';
+  document.getElementById('ivStage').style.display = 'none';
+});
+document.getElementById('ivCopyBtn').addEventListener('click', function(){
+  const txt = document.getElementById('ivShareUrl').textContent;
+  navigator.clipboard.writeText(txt).then(()=>{ this.textContent='복사 완료!'; setTimeout(()=>this.textContent='링크 복사',2000); });
+});
+document.getElementById('ivExtBtn').addEventListener('click', ()=>{
+  const raw = (document.getElementById('ivExtUrl').value||'').trim();
+  const msg = document.getElementById('ivExtMsg');
+  try{
+    const u = new URL(raw);
+    const ok = u.protocol==='https:' && (u.hostname==='meet.google.com' || u.hostname.endsWith('.zoom.us') || u.hostname==='zoom.us');
+    if(!ok) throw new Error('bad');
+    msg.style.display='none';
+    window.open(u.href, '_blank', 'noopener');
+  }catch(e){
+    msg.textContent = '보안을 위해 https://meet.google.com/ 또는 https://*.zoom.us/ 형식의 링크만 열 수 있습니다.';
+    msg.style.display='block';
+  }
+});
+const sp = new URLSearchParams(location.search);
+if(sp.get('room')){
+  const c = cleanRoom(sp.get('room'));
+  document.getElementById('ivRoom').value = c;
+  showShare(c);
+}
+</script>
+</body>
+</html>
