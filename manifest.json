@@ -1,0 +1,66 @@
+{
+  "id": "./",
+  "name": "소상공인일자리지원센터",
+  "short_name": "소상공인일자리",
+  "description": "소상공인일자리지원센터 — 전국 구인·구직 바로매칭, 16개 분야 일자리 연결, 법정 수수료 계산기, 온라인 직무·안전 교육센터.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#12355b",
+  "background_color": "#f6f4ef",
+  "categories": [
+    "business",
+    "jobs",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "구인·구직 신청",
+      "short_name": "신청",
+      "url": "./#apply"
+    },
+    {
+      "name": "전국 바로매칭",
+      "short_name": "바로매칭",
+      "url": "./#match"
+    },
+    {
+      "name": "해외취업 안내",
+      "short_name": "해외취업",
+      "url": "./overseas-guide.html"
+    },
+    {
+      "name": "실시간 화상면담",
+      "short_name": "화상면담",
+      "url": "./interview.html"
+    }
+  ]
+}
