@@ -772,3 +772,13 @@ em{font-style:normal}
   .lec-name{max-width:150px}
   .lec-player{padding:12px}
 }
+
+/* ── 카카오톡 채널 추가 (2026-12-27) — PWA 설치 버튼과 세로 정렬 ── */
+body .pwa-install-btn{bottom:calc(70px + env(safe-area-inset-bottom))!important}
+.footer-links a.kakao-foot-link{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:#FEE500;color:#191919!important;font-weight:800;padding:4px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.08);text-decoration:none!important}
+.footer-links a.kakao-foot-link:hover{filter:brightness(.95);color:#191919!important;text-decoration:none!important}
+@media (max-width:720px){
+  body.has-mobile-cta .kakao-channel-fab{bottom:calc(76px + env(safe-area-inset-bottom))}
+  body.has-mobile-cta .pwa-install-btn{bottom:calc(126px + env(safe-area-inset-bottom))!important}
+}
+@media print{.kakao-channel-fab{display:none!important}}
